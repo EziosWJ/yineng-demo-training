@@ -1,0 +1,4 @@
+build/bin/
+build/generated/
+*.syso
+.DS_Store

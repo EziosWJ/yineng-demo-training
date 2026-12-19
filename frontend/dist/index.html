@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霍州煤电集团亿能电气股份有限公司 · 矿用隔爆高压真空配电装置仿真实训系统</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #0b1120;
+      color: #d8dee9;
+      user-select: none;
+    }
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+    .ind-surface {
+      background: rgba(13, 19, 31, 0.94);
+      border: 1px solid #243044;
+    }
+    .ind-header {
+      background: #0c121e;
+      border-bottom: 1px solid #243044;
+    }
+    .ind-btn {
+      background: #162032;
+      border: 1px solid #2a3950;
+      color: #cbd5e1;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .ind-btn:hover {
+      background: #1e2c44;
+      border-color: #3f5578;
+      color: #f8fafc;
+    }
+    .ind-tab-active {
+      color: #f8fafc;
+      border-bottom: 2px solid #2563eb;
+      background: rgba(37, 99, 235, 0.1);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0d131f;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #2c3b52;
+      border-radius: 2px;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: #dc2626; }
+      50% { border-color: #7f1d1d; }
+    }
+    .alarm-border {
+      animation: pulse-border 1s infinite;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden bg-slate-950">
+
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Enterprise Industrial Top Header -->
+  <header class="fixed top-0 left-0 right-0 z-30 h-12 ind-header px-3 sm:px-4 flex items-center justify-between gap-2 shadow-md">
+    <!-- Brand: Shanxi Coking Coal Emblem + Company Name -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Shanxi Coking Coal Official Logo -->
+        <div class="w-7 h-7 shrink-0 rounded-[2px] bg-white p-[2px] flex items-center justify-center overflow-hidden shadow-sm">
+          <img src="data:image/png;base64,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" alt="山西焦煤Logo" class="w-full h-full object-contain">
+        </div>
+        <span class="hidden md:inline-block text-xs font-semibold tracking-wider text-slate-200">山西焦煤</span>
+      </div>
+      <div class="h-5 w-px bg-slate-700 hidden sm:block shrink-0"></div>
+      <div class="min-w-0 leading-tight">
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 tracking-wide truncate">霍州煤电集团亿能电气股份有限公司</h1>
+        <p class="text-[10px] text-slate-400 hidden lg:block truncate">矿用隔爆型高压真空配电装置 · 三维交互仿真实训系统</p>
+      </div>
+    </div>
+
+    <!-- Center Mode Switcher + Right Tools -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded p-0.5">
+        <button id="mode-explore" class="mode-btn px-2 sm:px-2.5 py-1 rounded-sm text-[11px] font-medium transition bg-blue-600 text-white">自由探索</button>
+        <button id="mode-poweron" class="mode-btn px-2 sm:px-2.5 py-1 rounded-sm text-[11px] font-medium transition text-slate-300 hover:text-white">送电实训</button>
+        <button id="mode-poweroff" class="mode-btn px-2 sm:px-2.5 py-1 rounded-sm text-[11px] font-medium transition text-slate-300 hover:text-white">漏试停电</button>
+      </div>
+      <button id="btn-sound" title="开关音效" class="ind-btn p-1.5 rounded-sm">
+        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+      </button>
+      <button id="btn-toggle-panel" title="展开/折叠控制面板" class="ind-btn px-2 py-1 rounded-sm text-[11px] font-medium flex items-center gap-1">
+        <i data-lucide="panel-right-close" class="w-3.5 h-3.5"></i>
+        <span id="toggle-panel-text">折叠</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Hover Tooltip for 3D Picked Objects -->
+  <div id="hover-tooltip" class="fixed z-30 pointer-events-none hidden px-2.5 py-1 rounded-sm bg-slate-950/95 border border-slate-600 text-[11px] text-slate-100 shadow-lg whitespace-nowrap"></div>
+
+  <!-- Floating Expand Button (shown when side panel is collapsed) -->
+  <button id="btn-fab-panel" class="fixed right-3 bottom-14 z-20 hidden ind-surface px-3 py-2 rounded text-xs font-medium text-slate-100 shadow-xl hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5">
+    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-blue-400"></i>
+    <span>展开控制台</span>
+  </button>
+
+  <!-- Docked Right Industrial Console -->
+  <aside id="side-panel" class="fixed top-12 right-0 bottom-10 z-20 w-[308px] sm:w-[328px] max-w-[92vw] ind-surface border-t-0 border-r-0 flex flex-col shadow-2xl transition-all duration-200">
+    <!-- Top Status Telemetry Bar -->
+    <div class="px-3 py-2.5 bg-slate-950/70 border-b border-slate-800">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-semibold text-slate-300 tracking-wide">设备运行遥信</span>
+        <div class="flex items-center gap-1.5">
+          <span id="badge-hv" class="px-2 py-0.5 rounded-sm text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">高压断电</span>
+          <button id="btn-close-panel" title="折叠面板" class="p-0.5 rounded-sm text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition">
+            <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+        <div class="bg-slate-900/90 border border-slate-800 px-2 py-1 rounded-sm flex items-center justify-between">
+          <span class="text-slate-400">控制电源</span>
+          <span id="st-ctrl" class="font-mono font-semibold text-emerald-400">已通电</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 px-2 py-1 rounded-sm flex items-center justify-between">
+          <span class="text-slate-400">手车位置</span>
+          <span id="st-truck" class="font-mono font-semibold text-amber-400">试验位</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 px-2 py-1 rounded-sm flex items-center justify-between">
+          <span class="text-slate-400">断路器</span>
+          <span id="st-breaker" class="font-mono font-semibold text-slate-300">分闸</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 px-2 py-1 rounded-sm flex items-center justify-between">
+          <span class="text-slate-400">前门闭锁</span>
+          <span id="st-door" class="font-mono font-semibold text-blue-400">已锁闭</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console Section Tabs -->
+    <div class="grid grid-cols-3 border-b border-slate-800 bg-slate-950/40 text-[11px] font-medium">
+      <button data-tab="control" class="console-tab py-2 text-center transition ind-tab-active">操作控制</button>
+      <button data-tab="training" class="console-tab py-2 text-center transition text-slate-400 hover:text-slate-200">实训操作票</button>
+      <button data-tab="specs" class="console-tab py-2 text-center transition text-slate-400 hover:text-slate-200">部件档案</button>
+    </div>
+
+    <!-- Scrollable Console Body -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-4">
+
+      <!-- TAB 1: OPERATIONS & VIEW CONTROLS -->
+      <div id="tab-control" class="tab-pane space-y-4">
+        <section>
+          <div class="text-[11px] font-semibold text-slate-400 border-l-2 border-blue-500 pl-2 mb-2">机械机构与电源切换</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="act-ctrl-power" class="px-2.5 py-2 rounded-sm text-xs font-medium bg-emerald-950/70 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/70 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="power" class="w-3.5 h-3.5"></i> <span>控制电源: 开</span>
+            </button>
+            <button id="act-door-lock" class="px-2.5 py-2 rounded-sm text-xs font-medium bg-blue-950/70 text-blue-300 border border-blue-700/60 hover:bg-blue-900/70 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> <span>前门: 已锁闭</span>
+            </button>
+            <button id="act-truck-in" class="ind-btn px-2.5 py-2 rounded-sm text-xs font-medium flex items-center justify-center gap-1.5">
+              <i data-lucide="arrow-up-to-line" class="w-3.5 h-3.5"></i> 推入手车
+            </button>
+            <button id="act-truck-out" class="ind-btn px-2.5 py-2 rounded-sm text-xs font-medium flex items-center justify-center gap-1.5">
+              <i data-lucide="arrow-down-from-line" class="w-3.5 h-3.5"></i> 拉出手车
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between border-l-2 border-blue-500 pl-2 mb-2">
+            <span class="text-[11px] font-semibold text-slate-400">前门六联控制按钮</span>
+            <span class="text-[10px] text-slate-500">支持直点 3D 按钮</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-panel-btn="monitor" class="panel-btn ind-btn py-2 rounded-sm text-xs font-medium border-t-2 border-t-sky-500">监视</button>
+            <button data-panel-btn="light" class="panel-btn ind-btn py-2 rounded-sm text-xs font-medium border-t-2 border-t-amber-300">照明</button>
+            <button data-panel-btn="reset" class="panel-btn ind-btn py-2 rounded-sm text-xs font-medium border-t-2 border-t-amber-500">复位</button>
+            <button data-panel-btn="leakage" class="panel-btn ind-btn py-2 rounded-sm text-xs font-medium border-t-2 border-t-purple-500">漏试</button>
+            <button data-panel-btn="close" class="panel-btn ind-btn py-2 rounded-sm text-xs font-semibold text-red-300 border-t-2 border-t-red-600">电合</button>
+            <button data-panel-btn="open" class="panel-btn ind-btn py-2 rounded-sm text-xs font-semibold text-emerald-300 border-t-2 border-t-emerald-500">电分</button>
+          </div>
+        </section>
+
+        <section class="border-t border-slate-800 pt-3 space-y-3">
+          <div class="text-[11px] font-semibold text-slate-400 border-l-2 border-blue-500 pl-2">模型剖切与环境设置</div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">亚克力外壳</span>
+            <div class="flex rounded-sm overflow-hidden border border-slate-700 text-[11px]">
+              <button id="shell-clear" class="shell-btn px-2.5 py-1 bg-blue-600 text-white font-medium">透明</button>
+              <button id="shell-ghost" class="shell-btn px-2.5 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800">微透</button>
+              <button id="shell-hide" class="shell-btn px-2.5 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800">隐藏</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">环境光照</span>
+            <div class="flex rounded-sm overflow-hidden border border-slate-700 text-[11px]">
+              <button id="env-factory" class="env-btn px-2.5 py-1 bg-blue-600 text-white font-medium">厂房</button>
+              <button id="env-studio" class="env-btn px-2.5 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800">棚拍</button>
+              <button id="env-dark" class="env-btn px-2.5 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800">暗室</button>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-300">零件级爆炸拆解</span>
+              <span id="explode-val" class="text-blue-400 font-mono text-[11px]">0%</span>
+            </div>
+            <input id="explode-slider" type="range" min="0" max="100" value="0" class="w-full h-1.5 bg-slate-800 rounded cursor-pointer" />
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: TRAINING SOP TICKET -->
+      <div id="tab-training" class="tab-pane hidden space-y-3">
+        <div id="training-empty-hint" class="bg-slate-900/70 border border-slate-800 rounded-sm p-3 text-xs text-slate-400 leading-relaxed">
+          当前处于<strong class="text-slate-200">自由探索</strong>模式。请点击顶部导航栏的「送电实训」或「漏试停电」启动标准煤矿高压开关倒闸操作票考核。
+        </div>
+        <section id="training-card" class="hidden border border-slate-700 bg-slate-950/60 rounded-sm p-3">
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-800">
+            <h2 id="training-title" class="text-xs font-semibold text-slate-100">标准送电操作票</h2>
+            <span id="training-score" class="text-xs font-mono font-bold text-emerald-400">100分</span>
+          </div>
+          <ol id="training-steps" class="space-y-1.5 text-[11px]"></ol>
+          <div class="mt-3 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">五防违章记录：<strong id="violation-count" class="font-mono text-red-400">0</strong> 次</span>
+            <button id="btn-reset-training" class="text-blue-400 hover:text-blue-300 font-medium">重置本轮考核</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: COMPONENT SPECIFICATION ARCHIVE -->
+      <div id="tab-specs" class="tab-pane hidden space-y-3">
+        <section id="inspector-card" class="border border-slate-800 bg-slate-950/60 rounded-sm overflow-hidden">
+          <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+            <h3 id="insp-title" class="text-xs font-semibold text-slate-100">设备结构技术档案</h3>
+            <span id="insp-tag" class="text-[10px] px-1.5 py-0.5 rounded-sm bg-slate-800 text-slate-300 border border-slate-700">结构认知</span>
+          </div>
+          <div class="p-3 space-y-2.5">
+            <p id="insp-desc" class="text-[11px] leading-relaxed text-slate-300">
+              在左侧三维视口中点击任意部件（微机保护屏、真空灭弧室、电流互感器、伞裙绝缘子、透明母排腔、蓝色手车或闭锁机构），此处将显示对应的工业结构说明与运维要点。
+            </p>
+            <ul id="insp-specs" class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800 pt-2 hidden"></ul>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Docked Industrial Bottom Toolbar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-20 h-10 ind-header border-t border-b-0 px-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-1 overflow-x-auto max-w-full">
+      <span class="text-[10px] text-slate-500 mr-1 hidden sm:inline">视角预设:</span>
+      <button data-cam="overview" class="cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium bg-blue-600 text-white whitespace-nowrap">全貌</button>
+      <button data-cam="front" class="cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">正面面板</button>
+      <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">顶部俯视</button>
+      <button data-cam="rear" class="cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">背面母排</button>
+      <button data-cam="right" class="cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">右侧闭锁</button>
+      <button data-cam="left" class="cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap">左侧腔体</button>
+    </div>
+    <div class="hidden md:flex items-center gap-3 text-[10px] text-slate-500 shrink-0">
+      <span>左键旋转 · 右键平移 · 滚轮缩放</span>
+      <span class="text-slate-600">|</span>
+      <span>霍州煤电集团亿能电气</span>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO SYNTHESIZER (Web Audio API, no external files)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'click') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.05);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } else if (type === 'heavy') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === 'alarm') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(660, now + 0.12);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } else if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+    }
+
+    // =========================================================================
+    // 2. COMPONENT KNOWLEDGE BASE
+    // =========================================================================
+    const COMPONENT_INFO = {
+      znck: {
+        title: 'ZNCK 矿用微机综合保护装置',
+        tag: '二次保护核心',
+        desc: '安装在透明前门左上角，实时监测三相电压、电流、零序电流与绝缘状态，提供过载、短路、漏电闭锁及失压保护。',
+        specs: ['功能：过流 / 速断 / 漏电 / 绝缘监视', '显示：蓝底白字背光液晶屏 + 状态 LED', '联动：漏电试验触发后自动跳闸并锁存故障']
+      },
+      meter: {
+        title: '智能数显监控仪表',
+        tag: '监测仪表',
+        desc: '位于前门右上角，采用高亮红色四位数码管实时显示一次侧线电压（kV）或负荷电流，便于井下弱光环境远距离读数。',
+        specs: ['显示方式：高亮红光 LED 数码管', '交互按键：四向菜单导航键']
+      },
+      psu: {
+        title: '多孔散热开关电源',
+        tag: '二次供电',
+        desc: '银色铝合金冲孔外壳，将控制变压器输出的交流电整流稳压为直流工作电源，为微机保护器、指示灯及分合闸控制回路供电。',
+        specs: ['安装位置：前门中右侧隔板', '特征：铝合金网格散热外壳']
+      },
+      buttons: {
+        title: '前门六联控制按钮组',
+        tag: '人机操作',
+        desc: '透明压克力防护罩内集成 6 枚防爆控制按钮，自左向右依次为：监视、照明、复位、漏试、电合、电分。',
+        specs: ['电合 / 电分：电动控制真空断路器合闸与分闸', '漏试 / 复位：模拟高压漏电保护动作并解除故障闭锁', '照明 / 监视：切换箱内演示照明与绝缘监视自检']
+      },
+      transformer: {
+        title: '横向叠片电压/控制变压器',
+        tag: '一次/二次转换',
+        desc: '位于前控制区与高压灭弧室之间，采用高导磁硅钢片叠压铁芯，提供一次电压采样信号及二次控制电源。',
+        specs: ['结构特征：横向宽幅硅钢叠片铁芯', '安全作用：实现高压一次侧与二次低压控制隔离']
+      },
+      breaker: {
+        title: '三相真空断路器（灭弧室）',
+        tag: '核心开关',
+        desc: '安装在蓝色可抽拉手车底盘上，利用高真空度介质快速熄灭高压分合闸电弧，满足煤矿井下隔爆安全要求。',
+        specs: ['相数：A / B / C 三相独立绝缘护套', '传动：底部蓝色操动机构箱 + 弹簧储能连杆']
+      },
+      lower_output: {
+        title: '下出线触臂、梅花触头与氧化锌避雷器',
+        tag: '下出线连接',
+        desc: '真空灭弧室下端通过水平铜排触臂连接梅花动触头，推入手车至「工作位」时与后部下排三支白色伞裙输出绝缘子静触头紧密啮合，形成完整高压出线回路；下方并接三支红棕色氧化锌避雷器，底部经铜编织带可靠接地。',
+        specs: ['试验位：梅花触头与下输出绝缘子分离，形成明显断开点', '工作位：梅花触头完全插入下静触头，导通高压输出', '避雷器：吸收真空断路器分合闸操作过电压']
+      },
+      ct: {
+        title: '环氧浇注电流互感器 (CT)',
+        tag: '信号采样',
+        desc: '深棕色圆柱形环氧树脂浇注体，套在三相高压主导电回路上，将一次侧大电流按比例转换为二次小电流送入微机保护装置。',
+        specs: ['外观：深红棕色圆柱浇注体 + 金属铭牌', '作用：过流/速断保护与电流计量采样']
+      },
+      insulator: {
+        title: '高压伞裙绝缘子与穿墙套管',
+        tag: '高压绝缘',
+        desc: '白色多片伞裙结构，增大爬电距离，支撑三相高压导电铜排穿过隔离板进入后部母排腔体。',
+        specs: ['排布：上下两排各 3 支高压绝缘套管', '下部配 3 支红棕色支柱绝缘子/避雷器']
+      },
+      busbar_chamber: {
+        title: '两侧透明圆筒高压母排/电缆腔',
+        tag: '进出线腔体',
+        desc: '左右对称伸出的透明亚克力大圆筒腔体，内部可见三相黄铜接线柱与高压绝缘套管，底部带法兰电缆引入口。',
+        specs: ['材质：高透有机玻璃（PMMA）法兰筒体', '演示灯效：合闸后内部主母排呈流动红光']
+      },
+      truck_lever: {
+        title: '箱内底部手车推拉连杆与摇臂机构',
+        tag: '内部传动连杆',
+        desc: '位于箱体底部导轨内侧的水平推拉连杆、轴承座与摇臂机构，由右侧钢板下操作轴驱动，带动蓝色手车在「试验位」与「工作位」之间平稳滑动（左侧透明亚克力外壁无外伸手柄）。',
+        specs: ['交互：点击底部连杆机构即可推入/拉出小车', '五防闭锁：断路器合闸状态下机械锁死，禁止推拉']
+      },
+      truck: {
+        title: '蓝色手车抽拉机构与导轨',
+        tag: '机械移动',
+        desc: '承载真空断路器与 [Exib]I 本安保护模块的蓝色钢制小车，底部带钢质滚轮，可在「试验位」与「工作位」之间推拉切换。',
+        specs: ['五防闭锁：仅在断路器分闸状态下允许推拉', '左侧挂载：[Exib]I 本安隔爆保护接线盒']
+      },
+      interlock_panel: {
+        title: '右侧前门机械闭锁与下操作轴机构',
+        tag: '五防闭锁机构',
+        desc: '由四螺栓水平导向座、前门闭锁插销、下操作轴、四螺栓竖向联锁滑块及弧形限位板组成。合闸时竖向联锁杆下移锁死下轴，水平插销顶入前门锁耳，彻底实现“严禁带电开门”。',
+        specs: ['点击下轴/水平插销：切换前门机械锁闭/解锁', '点击上操作轴：手动分合闸（受五防闭锁保护）', '动画联动：水平插销与竖向联锁杆随状态实时伸缩']
+      },
+      manual_breaker_shaft: {
+        title: '右侧上操作轴（手动分合闸机构）',
+        tag: '手动操动轴',
+        desc: '位于右侧钢板中部的阶梯式方形操作轴头，上方配有月牙形限位挡板，用于手动分合真空断路器，并通过下方四螺栓竖向联锁块与下轴实现机械互锁。',
+        specs: ['点击此操作轴：执行手动合闸 / 分闸操作', '合闸状态：自动下压竖向联锁销锁死前门闭锁机构']
+      },
+      aux_jbox: {
+        title: '左侧透明辅助接线腔（本安/二次引出）',
+        tag: '辅助接线盒',
+        desc: '突出安装于箱体左侧上部的透明亚克力隔爆接线盒，内部配三组蓝色圆盘接线端子及穿墙黄铜柱，用于二次控制与监视信号引出。',
+        specs: ['位置：箱体左侧中上部', '标识：内置「严禁带电打开」警示牌']
+      },
+      sub_panel: {
+        title: '电源/远控切换旋钮板',
+        tag: '控制切换',
+        desc: '位于 ZNCK 微机保护装置与数显表之间的黄色绝缘旋钮板，提供就地/远控切换与辅助电源选择旋钮。',
+        specs: ['组件：3 枚黑色波段旋钮 + 1 枚金属拨动开关']
+      },
+      shell: {
+        title: '全透明亚克力隔爆演示外壳',
+        tag: '教学展示外壳',
+        desc: '采用透明有机玻璃替代传统厚重铸钢隔爆外壳，保留完整法兰螺栓与隔爆腔体结构，便于直观教学观察内部动作与电流走向。',
+        specs: ['观察技巧：可在右侧面板切换「微透」或「隐藏」外壳']
+      }
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE & TRAINING SOPs
+    // =========================================================================
+    const state = {
+      mode: 'explore', // explore | poweron | poweroff
+      controlPower: true,
+      doorLocked: true,
+      truckInserted: false, // false = 试验位, true = 工作位
+      breakerClosed: false,
+      faultTripped: false,
+      monitorChecked: false,
+      lightingOn: true,
+      ledDemo: true,
+      shellMode: 'clear', // clear | ghost | hide
+      explode: 0,
+      violations: 0,
+      score: 100,
+      stepIndex: 0
+    };
+
+    const TRAINING_MODES = {
+      poweron: {
+        title: '标准送电操作实训',
+        steps: [
+          { id: 'check_door', text: '确认前门处于「已锁闭」状态（严禁开门送电）', check: () => state.doorLocked },
+          { id: 'ctrl_on', text: '确认二次「控制电源」已接通（绿灯及保护屏亮起）', check: () => state.controlPower },
+          { id: 'monitor', text: '点击前门「监视」按钮进行绝缘与保护自检', check: () => state.monitorChecked },
+          { id: 'truck_in', text: '在分闸状态下将蓝色手车「推入手车」至工作位', check: () => state.truckInserted },
+          { id: 'close', text: '点击「电合」按钮合闸送电，观察三相红光电流流向', check: () => state.breakerClosed && !state.faultTripped }
+        ]
+      },
+      poweroff: {
+        title: '漏电试验与安全停电实训',
+        steps: [
+          { id: 'leakage', text: '在合闸运行状态下点击「漏试」模拟高压漏电保护跳闸', check: () => state.faultTripped && !state.breakerClosed },
+          { id: 'reset', text: '点击「复位」按钮清除微机保护装置的漏电故障闭锁', check: () => !state.faultTripped && !state.breakerClosed },
+          { id: 'truck_out', text: '确认断路器已分闸，点击「拉出手车」退至试验位', check: () => !state.truckInserted && !state.breakerClosed },
+          { id: 'ctrl_off', text: '断开「控制电源」确保整机无电', check: () => !state.controlPower },
+          { id: 'door_open', text: '解锁「前门闭锁」完成安全检修前准备', check: () => !state.doorLocked }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 4. UI HELPERS & TOASTS
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900/95 border-sky-500/50 text-sky-200',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        danger: 'bg-rose-950/95 border-rose-500/80 text-rose-200 alarm-border',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200'
+      };
+      el.className = `px-3.5 py-2 rounded-xl border text-xs font-medium shadow-xl transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function recordViolation(reason) {
+      playSound('alarm');
+      showToast(`【五防闭锁】${reason}`, 'danger');
+      if (state.mode !== 'explore') {
+        state.violations += 1;
+        state.score = Math.max(0, state.score - 15);
+        updateUI();
+      }
+    }
+
+    function setActiveTab(tabName) {
+      document.querySelectorAll('.console-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'console-tab py-2 text-center transition ind-tab-active'
+          : 'console-tab py-2 text-center transition text-slate-400 hover:text-slate-200';
+      });
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('hidden', pane.id !== `tab-${tabName}`);
+      });
+    }
+
+    function showComponentInfo(key) {
+      const info = COMPONENT_INFO[key];
+      if (!info) return;
+      document.getElementById('insp-title').textContent = info.title;
+      document.getElementById('insp-tag').textContent = info.tag;
+      document.getElementById('insp-desc').textContent = info.desc;
+      const ul = document.getElementById('insp-specs');
+      ul.innerHTML = '';
+      if (info.specs && info.specs.length) {
+        info.specs.forEach(s => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          li.innerHTML = `<span class="text-sky-400 mt-0.5">•</span><span>${s}</span>`;
+          ul.appendChild(li);
+        });
+        ul.classList.remove('hidden');
+      } else {
+        ul.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function advanceTrainingCheck() {
+      if (state.mode === 'explore') return;
+      const cfg = TRAINING_MODES[state.mode];
+      if (!cfg) return;
+      while (state.stepIndex < cfg.steps.length && cfg.steps[state.stepIndex].check()) {
+        state.stepIndex++;
+        playSound('success');
+        if (state.stepIndex === cfg.steps.length) {
+          showToast(`恭喜完成「${cfg.title}」！最终得分：${state.score} 分`, 'success');
+        }
+      }
+    }
+
+    function updateUI() {
+      // Status badges
+      const stCtrl = document.getElementById('st-ctrl');
+      stCtrl.textContent = state.controlPower ? '已通电' : '已断电';
+      stCtrl.className = `font-semibold ${state.controlPower ? 'text-emerald-400' : 'text-slate-500'}`;
+
+      const stTruck = document.getElementById('st-truck');
+      stTruck.textContent = state.truckInserted ? '工作位' : '试验位';
+      stTruck.className = `font-semibold ${state.truckInserted ? 'text-sky-400' : 'text-amber-400'}`;
+
+      const stBreaker = document.getElementById('st-breaker');
+      if (state.faultTripped) {
+        stBreaker.textContent = '漏电跳闸';
+        stBreaker.className = 'font-semibold text-rose-400';
+      } else {
+        stBreaker.textContent = state.breakerClosed ? '合闸运行' : '分闸';
+        stBreaker.className = `font-semibold ${state.breakerClosed ? 'text-rose-400' : 'text-slate-300'}`;
+      }
+
+      const stDoor = document.getElementById('st-door');
+      stDoor.textContent = state.doorLocked ? '已锁闭' : '已解锁';
+      stDoor.className = `font-semibold ${state.doorLocked ? 'text-sky-400' : 'text-amber-400'}`;
+
+      const hvBadge = document.getElementById('badge-hv');
+      if (state.breakerClosed && state.truckInserted) {
+        hvBadge.textContent = '6kV 高压带电';
+        hvBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/60';
+      } else if (state.faultTripped) {
+        hvBadge.textContent = '故障闭锁';
+        hvBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/60';
+      } else {
+        hvBadge.textContent = '高压断电';
+        hvBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+      }
+
+      // Action buttons labels
+      const btnCtrl = document.getElementById('act-ctrl-power');
+      btnCtrl.querySelector('span').textContent = state.controlPower ? '控制电源: 开' : '控制电源: 关';
+      btnCtrl.className = state.controlPower
+        ? 'px-2.5 py-2 rounded-sm text-xs font-medium bg-emerald-950/70 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/70 transition flex items-center justify-center gap-1.5'
+        : 'ind-btn px-2.5 py-2 rounded-sm text-xs font-medium flex items-center justify-center gap-1.5';
+
+      const btnDoor = document.getElementById('act-door-lock');
+      btnDoor.querySelector('span').textContent = state.doorLocked ? '前门: 已锁闭' : '前门: 已解锁';
+      btnDoor.className = state.doorLocked
+        ? 'px-2.5 py-2 rounded-sm text-xs font-medium bg-blue-950/70 text-blue-300 border border-blue-700/60 hover:bg-blue-900/70 transition flex items-center justify-center gap-1.5'
+        : 'px-2.5 py-2 rounded-sm text-xs font-medium bg-amber-950/70 text-amber-300 border border-amber-700/60 hover:bg-amber-900/70 transition flex items-center justify-center gap-1.5';
+
+      // Training panel
+      const tCard = document.getElementById('training-card');
+      if (state.mode === 'explore') {
+        tCard.classList.add('hidden');
+      } else {
+        tCard.classList.remove('hidden');
+        const cfg = TRAINING_MODES[state.mode];
+        document.getElementById('training-title').innerHTML = `<i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> ${cfg.title}`;
+        document.getElementById('training-score').textContent = `${state.score}分`;
+        document.getElementById('violation-count').textContent = String(state.violations);
+        const list = document.getElementById('training-steps');
+        list.innerHTML = '';
+        cfg.steps.forEach((step, idx) => {
+          const done = idx < state.stepIndex;
+          const active = idx === state.stepIndex;
+          const li = document.createElement('li');
+          li.className = `flex items-start gap-2 px-2 py-1.5 rounded-lg border ${
+            done ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+            : active ? 'bg-sky-500/15 border-sky-400/50 text-sky-100 font-medium'
+            : 'bg-slate-900/40 border-slate-800 text-slate-500'
+          }`;
+          li.innerHTML = `<span class="shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[10px] mt-0.5 ${
+            done ? 'bg-emerald-500 text-slate-950 font-bold' : active ? 'bg-sky-400 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
+          }">${done ? '✓' : idx + 1}</span><span>${step.text}</span>`;
+          list.appendChild(li);
+        });
+      }
+
+      // Update 3D dynamic textures & lights
+      updateLCDTextures();
+      updateDeviceVisualState();
+    }
+
+    // =========================================================================
+    // 5. DEVICE INTERACTION ACTIONS (With 五防 Interlock Enforcement)
+    // =========================================================================
+    function handlePanelButton(action) {
+      playSound('click');
+      animateButtonPress(action);
+
+      if (action === 'light') {
+        state.lightingOn = !state.lightingOn;
+        showToast(state.lightingOn ? '箱内演示照明已开启' : '箱内演示照明已关闭', 'info');
+      } else if (action === 'monitor') {
+        if (!state.controlPower) {
+          showToast('请先接通二次控制电源后再执行监视自检', 'warn');
+          return;
+        }
+        state.monitorChecked = true;
+        showToast('微机保护绝缘监视自检通过：对地绝缘正常（>200MΩ）', 'success');
+      } else if (action === 'reset') {
+        if (!state.controlPower) {
+          showToast('控制电源未接通，无法复位', 'warn');
+          return;
+        }
+        if (state.faultTripped) {
+          state.faultTripped = false;
+          showToast('故障信号已复位，保护闭锁解除', 'success');
+        } else {
+          showToast('当前无故障闭锁信号', 'info');
+        }
+      } else if (action === 'leakage') {
+        if (!state.controlPower) {
+          showToast('控制电源未接通，无法进行漏电试验', 'warn');
+          return;
+        }
+        state.faultTripped = true;
+        if (state.breakerClosed) {
+          state.breakerClosed = false;
+          playSound('heavy');
+          showToast('漏电试验触发！微机保护动作，真空断路器已自动跳闸', 'warn');
+        } else {
+          showToast('漏电试验触发：保护继电器动作并进入故障闭锁（请按复位）', 'warn');
+        }
+      } else if (action === 'close') {
+        if (!state.controlPower) {
+          showToast('二次控制电源未接通，电动合闸回路无电', 'warn');
+          return;
+        }
+        if (!state.doorLocked) {
+          recordViolation('前门未锁闭，禁止合闸送电！');
+          return;
+        }
+        if (state.faultTripped) {
+          recordViolation('微机保护处于漏电故障闭锁状态，请先按「复位」键！');
+          return;
+        }
+        if (!state.truckInserted) {
+          showToast('提示：手车当前在「试验位」，请先推入手车至工作位再合闸送电', 'warn');
+          return;
+        }
+        if (!state.breakerClosed) {
+          state.breakerClosed = true;
+          playSound('heavy');
+          showToast('真空断路器已合闸！6kV 高压一次回路带电运行', 'success');
+        }
+      } else if (action === 'open') {
+        if (state.breakerClosed) {
+          state.breakerClosed = false;
+          playSound('heavy');
+          showToast('真空断路器已分闸，高压主回路断电', 'info');
+        } else {
+          showToast('断路器当前已处于分闸状态', 'info');
+        }
+      }
+
+      advanceTrainingCheck();
+      updateUI();
+    }
+
+    function toggleControlPower() {
+      playSound('click');
+      if (state.controlPower && state.breakerClosed) {
+        recordViolation('高压断路器仍在合闸运行中，请先分闸再断开控制电源！');
+        return;
+      }
+      state.controlPower = !state.controlPower;
+      if (!state.controlPower) {
+        state.monitorChecked = false;
+      }
+      showToast(state.controlPower ? '二次控制电源已接通' : '二次控制电源已断开', 'info');
+      advanceTrainingCheck();
+      updateUI();
+    }
+
+    function toggleDoorLock() {
+      playSound('click');
+      if (state.doorLocked) {
+        if (state.breakerClosed) {
+          recordViolation('严禁带电打开前门！请先分闸断电。');
+          return;
+        }
+        if (state.truckInserted) {
+          recordViolation('手车仍在工作位，请先将手车拉出至试验位再解锁前门！');
+          return;
+        }
+        if (state.controlPower && state.mode === 'poweroff') {
+          recordViolation('请先断开控制电源后再解锁前门进行检修！');
+          return;
+        }
+        state.doorLocked = false;
+        showToast('两侧前门闭锁手柄已解锁，前门可开启检修', 'warn');
+      } else {
+        state.doorLocked = true;
+        showToast('前门已可靠锁闭', 'success');
+      }
+      advanceTrainingCheck();
+      updateUI();
+    }
+
+    function moveTruck(insert) {
+      playSound('click');
+      if (state.breakerClosed) {
+        recordViolation('断路器处于合闸状态，机械闭锁禁止推拉手车！');
+        return;
+      }
+      if (!state.doorLocked && insert) {
+        recordViolation('前门未锁闭，禁止将手车推入工作位！');
+        return;
+      }
+      if (state.truckInserted === insert) {
+        showToast(insert ? '手车已在工作位' : '手车已在试验位', 'info');
+        return;
+      }
+      state.truckInserted = insert;
+      playSound('heavy');
+      showToast(insert ? '蓝色手车已推入至「工作位」，一次插头啮合' : '蓝色手车已拉出至「试验位」，形成明显断开点', 'info');
+      advanceTrainingCheck();
+      updateUI();
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      state.violations = 0;
+      state.score = 100;
+      state.stepIndex = 0;
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.className = 'mode-btn px-2 sm:px-2.5 py-1 rounded-sm text-[11px] font-medium transition text-slate-300 hover:text-white';
+      });
+      const activeBtn = document.getElementById(`mode-${newMode}`);
+      if (activeBtn) {
+        activeBtn.className = 'mode-btn px-2 sm:px-2.5 py-1 rounded-sm text-[11px] font-medium transition bg-blue-600 text-white';
+      }
+      const emptyHint = document.getElementById('training-empty-hint');
+      if (emptyHint) emptyHint.classList.toggle('hidden', newMode !== 'explore');
+      if (newMode !== 'explore') setActiveTab('training');
+
+      if (newMode === 'poweron') {
+        state.doorLocked = true;
+        state.controlPower = true;
+        state.monitorChecked = false;
+        state.truckInserted = false;
+        state.breakerClosed = false;
+        state.faultTripped = false;
+        showToast('已进入「标准送电操作实训」，请按右侧步骤操作', 'info');
+      } else if (newMode === 'poweroff') {
+        state.doorLocked = true;
+        state.controlPower = true;
+        state.monitorChecked = true;
+        state.truckInserted = true;
+        state.breakerClosed = true;
+        state.faultTripped = false;
+        showToast('已进入「漏电试验与安全停电实训」，当前为合闸运行态', 'info');
+      }
+      advanceTrainingCheck();
+      updateUI();
+    }
+
+    // =========================================================================
+    // 6. THREE.JS 3D SCENE RECONSTRUCTION (Visual Reconstruction from Photos)
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1222);
+    scene.fog = new THREE.FogExp2(0x0b1222, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    // Procedural HDR IBL Environment Generator (PMREM, zero external .hdr files needed)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    let currentEnvRT = null;
+
+    function buildHDREnvironment(preset) {
+      const envScene = new THREE.Scene();
+      const boxGeo = new THREE.BoxGeometry(24, 14, 24);
+      // Dark interior walls create real negative space so metallic reflections have crisp dark-to-bright contrast
+      const roomColors = {
+        factory: 0x060a12,
+        studio: 0x0a0f18,
+        dark: 0x020408
+      };
+      const roomMat = new THREE.MeshBasicMaterial({ color: roomColors[preset] || 0x060a12, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(boxGeo, roomMat));
+
+      function addLightPanel(w, h, colorHex, intensity, pos, rot) {
+        const c = new THREE.Color(colorHex).multiplyScalar(intensity);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+        m.position.set(pos[0], pos[1], pos[2]);
+        if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+        envScene.add(m);
+      }
+
+      if (preset === 'factory') {
+        // Narrow overhead factory skylight strips (high contrast, zero milky washout)
+        for (let i = -2; i <= 2; i++) {
+          addLightPanel(12, 0.55, 0xf8fafc, 1.85, [0, 6.8, i * 4.5], [Math.PI / 2, 0, 0]);
+        }
+        // Subtle cool side window reflections
+        addLightPanel(10, 2.2, 0x93c5fd, 1.05, [-11.8, 2.4, 0], [0, Math.PI / 2, 0]);
+        addLightPanel(10, 2.2, 0xcbd5e1, 0.85, [11.8, 2.4, 0], [0, -Math.PI / 2, 0]);
+        // Subtle warm front key strip
+        addLightPanel(6, 1.8, 0xffedd5, 0.9, [2, 3.2, 11.6], [0, Math.PI, 0]);
+      } else if (preset === 'studio') {
+        // Clean product-photography softboxes with dark studio surroundings for sharp metallic sheen
+        addLightPanel(8, 2.2, 0xffffff, 2.3, [0, 6.8, 1.5], [Math.PI / 2, 0, 0]);
+        addLightPanel(4.5, 5.5, 0xfff7ed, 1.65, [11.6, 1.8, 3.5], [0, -Math.PI / 2, 0]);
+        addLightPanel(4.5, 5.5, 0xbae6fd, 1.4, [-11.6, 1.8, -2.5], [0, Math.PI / 2, 0]);
+        addLightPanel(7, 1.4, 0x38bdf8, 1.2, [0, 2.2, -11.6], [0, 0, 0]);
+      } else {
+        // Ultra-dark lab mode: near-pitch-black exterior so toggling interior 照明 dramatically reveals internal details!
+        addLightPanel(5, 0.35, 0x475569, 0.25, [0, 6.8, 0], [Math.PI / 2, 0, 0]);
+        addLightPanel(4, 1.5, 0x1e3a5f, 0.22, [-11.6, 2.0, 2], [0, Math.PI / 2, 0]);
+      }
+
+      if (currentEnvRT) currentEnvRT.dispose();
+      currentEnvRT = pmremGenerator.fromScene(envScene, 0.035);
+      scene.environment = currentEnvRT.texture;
+
+      // Balanced direct light + toneMappingExposure (prevents double-lighting washout under sRGBEncoding)
+      if (preset === 'factory') {
+        scene.background = new THREE.Color(0x0b1222);
+        scene.fog.color.setHex(0x0b1222);
+        ambientLight.intensity = 0.08;
+        hemiLight.intensity = 0.14;
+        dirLight1.intensity = 0.72;
+        dirLight2.intensity = 0.25;
+        renderer.toneMappingExposure = 0.78;
+      } else if (preset === 'studio') {
+        scene.background = new THREE.Color(0x101726);
+        scene.fog.color.setHex(0x101726);
+        ambientLight.intensity = 0.1;
+        hemiLight.intensity = 0.16;
+        dirLight1.intensity = 0.85;
+        dirLight2.intensity = 0.32;
+        renderer.toneMappingExposure = 0.86;
+      } else {
+        scene.background = new THREE.Color(0x010205);
+        scene.fog.color.setHex(0x010205);
+        ambientLight.intensity = 0.01;
+        hemiLight.intensity = 0.015;
+        dirLight1.intensity = 0.09;
+        dirLight2.intensity = 0.04;
+        renderer.toneMappingExposure = 0.68;
+      }
+    }
+
+    // Lighting setup (factory hall feel)
+    const ambientLight = new THREE.AmbientLight(0xcbd5e1, 0.72);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.6);
+    hemiLight.position.set(0, 12, 0);
+    scene.add(hemiLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.05);
+    dirLight1.position.set(6, 10, 7);
+    dirLight1.castShadow = true;
+    dirLight1.shadow.mapSize.set(1024, 1024);
+    dirLight1.shadow.camera.near = 1;
+    dirLight1.shadow.camera.far = 30;
+    dirLight1.shadow.camera.left = -5;
+    dirLight1.shadow.camera.right = 5;
+    dirLight1.shadow.camera.top = 5;
+    dirLight1.shadow.camera.bottom = -5;
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+    dirLight2.position.set(-7, 5, -6);
+    scene.add(dirLight2);
+
+    // Internal dynamic point lights (green control, red HV glow, white cabinet light)
+    const greenCtrlLight = new THREE.PointLight(0x10b981, 1.8, 3.2);
+    greenCtrlLight.position.set(-0.4, 2.35, 1.45);
+    scene.add(greenCtrlLight);
+
+    const redHVLight = new THREE.PointLight(0xff1e2d, 0, 4.2);
+    redHVLight.position.set(0, 2.1, -0.5);
+    scene.add(redHVLight);
+
+    // Dual interior cabinet LED work-lights (front control zone + middle/rear HV breaker zone) for dramatic 照明 toggle!
+    const interiorWhiteLight = new THREE.PointLight(0xfffbeb, 1.8, 6.0, 1.3);
+    interiorWhiteLight.position.set(0, 2.78, 0.85);
+    scene.add(interiorWhiteLight);
+
+    const interiorHVLight = new THREE.PointLight(0xf0f9ff, 2.1, 6.5, 1.3);
+    interiorHVLight.position.set(0, 2.76, -0.55);
+    scene.add(interiorHVLight);
+
+    const matCabinetLightBar = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: new THREE.Color(0xfffbeb),
+      emissiveIntensity: 2.5,
+      roughness: 0.2
+    });
+
+    // Factory Floor + Red Anti-Slip Rubber Mat (from photos)
+    const floorGroup = new THREE.Group();
+    const floorGeo = new THREE.PlaneGeometry(40, 40);
+    const floorMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x172033).convertSRGBToLinear(), roughness: 0.78, metalness: 0.18, envMapIntensity: 0.65 });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    floorGroup.add(floorMesh);
+
+    const gridHelper = new THREE.GridHelper(30, 30, 0x334155, 0x1e293b);
+    gridHelper.position.y = 0.005;
+    floorGroup.add(gridHelper);
+
+    // Red textured rubber mat under the stand (visible in all photos)
+    const matGeo = new THREE.BoxGeometry(3.2, 0.03, 4.4);
+    const matMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x7f1d2d).convertSRGBToLinear(), roughness: 0.88, metalness: 0.04, envMapIntensity: 0.45 });
+    const redMat = new THREE.Mesh(matGeo, matMaterial);
+    redMat.position.set(0, 0.015, 0);
+    redMat.receiveShadow = true;
+    floorGroup.add(redMat);
+    scene.add(floorGroup);
+
+    // =========================================================================
+    // SHARED MATERIALS & DYNAMIC CANVAS TEXTURES
+    // =========================================================================
+    const cLin = hex => new THREE.Color(hex).convertSRGBToLinear();
+    const matWhiteSteel = new THREE.MeshPhysicalMaterial({ color: cLin(0xd8d3c8), roughness: 0.28, metalness: 0.25, clearcoat: 0.55, clearcoatRoughness: 0.16, envMapIntensity: 0.95 });
+    const matFrameGray = new THREE.MeshStandardMaterial({ color: cLin(0x7c8591), roughness: 0.24, metalness: 0.88, envMapIntensity: 1.15 });
+    const matDarkSteel = new THREE.MeshStandardMaterial({ color: cLin(0x2c3747), roughness: 0.24, metalness: 0.92, envMapIntensity: 1.25 });
+    const matAluminum = new THREE.MeshStandardMaterial({ color: cLin(0xc8d3df), roughness: 0.16, metalness: 0.96, envMapIntensity: 1.35 });
+    const matBlueChassis = new THREE.MeshPhysicalMaterial({ color: cLin(0x026aa7), roughness: 0.22, metalness: 0.48, clearcoat: 0.85, clearcoatRoughness: 0.1, envMapIntensity: 1.15 });
+    const matEpoxyBrown = new THREE.MeshPhysicalMaterial({ color: cLin(0x5a2016), roughness: 0.16, metalness: 0.18, clearcoat: 0.95, clearcoatRoughness: 0.08, envMapIntensity: 1.2 });
+    const matInsulatorWhite = new THREE.MeshPhysicalMaterial({ color: cLin(0xe6e2d8), roughness: 0.14, metalness: 0.08, clearcoat: 0.95, clearcoatRoughness: 0.06, envMapIntensity: 1.05 });
+    const matCopper = new THREE.MeshStandardMaterial({ color: cLin(0xd98245), roughness: 0.16, metalness: 0.96, envMapIntensity: 1.4 });
+    const matBrass = new THREE.MeshStandardMaterial({ color: cLin(0xcfa03e), roughness: 0.14, metalness: 0.97, envMapIntensity: 1.45 });
+    const matRubberBlack = new THREE.MeshStandardMaterial({ color: cLin(0x16181e), roughness: 0.65, metalness: 0.12, envMapIntensity: 0.7 });
+    const matOrangeTerminal = new THREE.MeshStandardMaterial({ color: cLin(0xe85508), roughness: 0.26, metalness: 0.22, envMapIntensity: 0.95 });
+    const matIronCore = new THREE.MeshStandardMaterial({ color: cLin(0x363d47), roughness: 0.26, metalness: 0.9, envMapIntensity: 1.25 });
+
+    // Transparent Acrylic Material with glassy HDR clearcoat specular highlights (low opacity so interior stays crisp)
+    const matAcrylic = new THREE.MeshPhysicalMaterial({
+      color: cLin(0xd6f0ff),
+      transparent: true,
+      opacity: 0.16,
+      roughness: 0.06,
+      metalness: 0.04,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      reflectivity: 0.9,
+      envMapIntensity: 1.1,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+
+    // Animated Red HV Flow Texture (CanvasTexture with scrolling pulse)
+    const flowCanvas = document.createElement('canvas');
+    flowCanvas.width = 256;
+    flowCanvas.height = 32;
+    const flowCtx = flowCanvas.getContext('2d');
+    const flowGrad = flowCtx.createLinearGradient(0, 0, 256, 0);
+    flowGrad.addColorStop(0.0, '#300508');
+    flowGrad.addColorStop(0.2, '#ff1e2d');
+    flowGrad.addColorStop(0.32, '#ff9aa2');
+    flowGrad.addColorStop(0.45, '#ff1e2d');
+    flowGrad.addColorStop(0.65, '#300508');
+    flowGrad.addColorStop(0.85, '#ff1e2d');
+    flowGrad.addColorStop(1.0, '#300508');
+    flowCtx.fillStyle = flowGrad;
+    flowCtx.fillRect(0, 0, 256, 32);
+    const hvFlowTexture = new THREE.CanvasTexture(flowCanvas);
+    hvFlowTexture.wrapS = THREE.RepeatWrapping;
+    hvFlowTexture.wrapT = THREE.RepeatWrapping;
+    hvFlowTexture.repeat.set(3, 1);
+
+    const matBusbarHV = new THREE.MeshStandardMaterial({
+      color: cLin(0xcfa88b),
+      roughness: 0.2,
+      metalness: 0.62,
+      envMapIntensity: 1.2,
+      emissive: new THREE.Color(0xff1a2b),
+      emissiveMap: hvFlowTexture,
+      emissiveIntensity: 0.0
+    });
+
+    // Animated Green Control LED strip material
+    const matGreenLED = new THREE.MeshStandardMaterial({
+      color: 0x10b981,
+      emissive: new THREE.Color(0x00ff7f),
+      emissiveIntensity: 1.8,
+      roughness: 0.2
+    });
+
+    // Individual Red LED Beads inside HV translucent tubes (1000014369, 1000014365)
+    const matHVRedBead = new THREE.MeshStandardMaterial({
+      color: 0xff3b47,
+      emissive: new THREE.Color(0xff1122),
+      emissiveIntensity: 0.0,
+      roughness: 0.2
+    });
+    const hvRedBeads = [];
+
+    // Dynamic CanvasTexture: ZNCK Blue LCD Screen (high-res 512x320 with full fault & flow diagnostics)
+    const lcdCanvas = document.createElement('canvas');
+    lcdCanvas.width = 512;
+    lcdCanvas.height = 320;
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const lcdTexture = new THREE.CanvasTexture(lcdCanvas);
+    const matLCDScreen = new THREE.MeshBasicMaterial({ map: lcdTexture });
+
+    // Dynamic CanvasTexture: Red Digital Meter
+    const meterCanvas = document.createElement('canvas');
+    meterCanvas.width = 128;
+    meterCanvas.height = 64;
+    const meterCtx = meterCanvas.getContext('2d');
+    const meterTexture = new THREE.CanvasTexture(meterCanvas);
+    const matMeterScreen = new THREE.MeshBasicMaterial({ map: meterTexture });
+
+    // Warning Nameplate Texture ("严禁带电打开")
+    function createPlateTexture(line1, line2, bg = '#1e293b', fg = '#f8fafc') {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(6, 6, 244, 116);
+      ctx.fillStyle = fg;
+      ctx.font = 'bold 34px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(line1, 128, 56);
+      ctx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+      ctx.fillText(line2, 128, 100);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Button Strip Label Texture
+    function createButtonStripTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 48;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 512, 48);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 24px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      const labels = ['监视', '照明', '复位', '漏试', '电合', '电分'];
+      labels.forEach((lbl, i) => {
+        ctx.fillText(lbl, (i + 0.5) * (512 / 6), 33);
+      });
+      return new THREE.CanvasTexture(c);
+    }
+
+    function updateLCDTextures() {
+      // High-res ZNCK LCD (512x320) with explicit Fault Alarm display & Current Flow telemetry
+      const hvLive = state.breakerClosed && state.truckInserted;
+      lcdCtx.fillStyle = !state.controlPower ? '#0f172a' : (state.faultTripped ? '#1e1b4b' : '#0369a1');
+      lcdCtx.fillRect(0, 0, 512, 320);
+
+      if (state.controlPower) {
+        // Title Bar (Red when fault tripped, deep blue when normal)
+        lcdCtx.fillStyle = state.faultTripped ? '#dc2626' : '#0284c7';
+        lcdCtx.fillRect(0, 0, 512, 58);
+        lcdCtx.fillStyle = '#ffffff';
+        lcdCtx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+        lcdCtx.textAlign = 'center';
+        lcdCtx.fillText(state.faultTripped ? '⚠ ZNCK-6A 保护动作告警' : 'ZNCK-6A 矿用微机保护装置', 256, 39);
+
+        lcdCtx.textAlign = 'left';
+        if (state.faultTripped) {
+          // Prominent Fault Information Panel on ZNCK LCD
+          lcdCtx.fillStyle = '#7f1d1d';
+          lcdCtx.fillRect(18, 72, 476, 152);
+          lcdCtx.strokeStyle = '#f87171';
+          lcdCtx.lineWidth = 4;
+          lcdCtx.strokeRect(18, 72, 476, 152);
+
+          lcdCtx.fillStyle = '#fef08a';
+          lcdCtx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+          lcdCtx.fillText('故障类型: 6kV 漏电保护跳闸', 34, 114);
+          lcdCtx.fillStyle = '#fecaca';
+          lcdCtx.font = 'bold 24px monospace';
+          lcdCtx.fillText('零序电流 I0: 48.2 mA   t=0.04s', 34, 156);
+          lcdCtx.fillText('故障代码: E-01 [已跳闸闭锁]', 34, 198);
+
+          lcdCtx.fillStyle = '#fde047';
+          lcdCtx.font = 'bold 24px "Microsoft YaHei", sans-serif';
+          lcdCtx.fillText('处理提示: 排除故障后按「复位」解锁', 26, 266);
+          lcdCtx.fillStyle = '#94a3b8';
+          lcdCtx.font = '20px monospace';
+          lcdCtx.fillText(`手车:${state.truckInserted ? '工作位' : '试验位'}  断路器:分闸  前门:${state.doorLocked ? '锁闭' : '解锁'}`, 26, 300);
+        } else {
+          // Normal Operation Telemetry
+          lcdCtx.fillStyle = hvLive ? '#4ade80' : '#ffffff';
+          lcdCtx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+          lcdCtx.fillText(hvLive ? '状态: 合闸运行 [三相导通]' : '状态: 分闸待机 [主回路无电]', 24, 102);
+
+          lcdCtx.fillStyle = '#e0f2fe';
+          lcdCtx.font = 'bold 24px monospace';
+          lcdCtx.fillText(`线电压 Uab: ${hvLive ? '6.02 kV' : '0.00 kV'}   f: 50.0Hz`, 24, 146);
+          lcdCtx.fillText(`三相流 Ia/b/c: ${hvLive ? '128 / 126 / 129 A' : '0 / 0 / 0 A'}`, 24, 186);
+
+          lcdCtx.fillStyle = hvLive ? '#fde047' : '#bae6fd';
+          lcdCtx.font = 'bold 22px "Microsoft YaHei", sans-serif';
+          lcdCtx.fillText(hvLive ? '流向: 上进线→套筒/CT→灭弧室→下出线' : (state.monitorChecked ? '绝缘监视: 自检正常 (>200MΩ)' : '绝缘监视: 待自检 (请按监视键)'), 24, 234);
+
+          lcdCtx.fillStyle = '#7dd3fc';
+          lcdCtx.font = '22px "Microsoft YaHei", sans-serif';
+          lcdCtx.fillText(`手车: ${state.truckInserted ? '工作位' : '试验位'}   前门: ${state.doorLocked ? '已锁闭' : '已解锁'}   故障: 无`, 24, 286);
+        }
+      } else {
+        lcdCtx.fillStyle = '#475569';
+        lcdCtx.font = 'bold 28px monospace';
+        lcdCtx.textAlign = 'center';
+        lcdCtx.fillText('CONTROL POWER OFF', 256, 170);
+      }
+      lcdTexture.needsUpdate = true;
+
+      // Red 7-segment meter
+      meterCtx.fillStyle = '#18181b';
+      meterCtx.fillRect(0, 0, 128, 64);
+      if (state.controlPower) {
+        meterCtx.fillStyle = '#ff2a3c';
+        meterCtx.font = 'bold 34px monospace';
+        meterCtx.textAlign = 'center';
+        const val = state.faultTripped ? 'Err1' : (state.breakerClosed && state.truckInserted ? '6.02' : '0.00');
+        meterCtx.fillText(val, 64, 44);
+      }
+      meterTexture.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // BUILD PROCEDURAL 3D SWITCHGEAR MODEL (Matching All 9 Reference Photos)
+    // =========================================================================
+    const rootModel = new THREE.Group();
+    scene.add(rootModel);
+
+    // Interactive pickable registry & explode targets
+    const pickableObjects = [];
+    const explodeEntries = [];
+    const acrylicMeshes = [];
+    const buttonMeshes = {};
+
+    function registerPickable(obj, compKey, label) {
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.userData.compKey = compKey;
+          child.userData.label = label;
+          pickableObjects.push(child);
+        }
+      });
+    }
+
+    function registerExplode(group, dirVec) {
+      explodeEntries.push({
+        group,
+        basePos: group.position.clone(),
+        dir: dirVec.clone()
+      });
+    }
+
+    // Dimensions of main cabinet: W = 2.0 (X), H = 2.3 (Y), D = 3.2 (Z)
+    // Base stand height = 0.72, so cabinet bottom sits at y = 0.72, center y = 1.87
+    const CAB_W = 2.0, CAB_H = 2.3, CAB_D = 3.2;
+    const BASE_Y = 0.72;
+    const CAB_CY = BASE_Y + CAB_H / 2;
+
+    // --- A. WHITE STEEL BASE STAND (1000014360, 1000014361, 1000014358) ---
+    const standGroup = new THREE.Group();
+    const beamT = 0.09;
+    // Bottom sled runners (X left/right along Z)
+    [-0.78, 0.78].forEach(x => {
+      const runner = new THREE.Mesh(new THREE.BoxGeometry(beamT, beamT, 2.5), matWhiteSteel);
+      runner.position.set(x, 0.06, 0);
+      runner.castShadow = true;
+      standGroup.add(runner);
+    });
+    // Bottom crossbars
+    [-1.15, 0, 1.15].forEach(z => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.65, beamT, beamT), matWhiteSteel);
+      bar.position.set(0, 0.06, z);
+      standGroup.add(bar);
+    });
+    // Vertical legs (6 legs: 3 per side)
+    [-0.78, 0.78].forEach(x => {
+      [-1.05, 0, 1.05].forEach(z => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(beamT, 0.62, beamT), matWhiteSteel);
+        leg.position.set(x, 0.37, z);
+        leg.castShadow = true;
+        standGroup.add(leg);
+      });
+    });
+    // Top rails of stand
+    [-0.78, 0.78].forEach(x => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(beamT, beamT, 2.3), matWhiteSteel);
+      rail.position.set(x, 0.67, 0);
+      standGroup.add(rail);
+    });
+    // Front/back diagonal gusset struts (visible in 1000014360 & 1000014358)
+    [-1.05, 1.05].forEach(z => {
+      [-1, 1].forEach(side => {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.56, 0.07), matWhiteSteel);
+        strut.position.set(side * 0.55, 0.42, z);
+        strut.rotation.z = side * 0.55;
+        standGroup.add(strut);
+      });
+    });
+    registerExplode(standGroup, new THREE.Vector3(0, -1.5, 0));
+    rootModel.add(standGroup);
+
+    // --- B. MAIN STRUCTURAL FRAME & INTERIOR FLOOR ---
+    const frameGroup = new THREE.Group();
+    const fT = 0.07;
+    // Bottom steel plate
+    const floorPlate = new THREE.Mesh(new THREE.BoxGeometry(CAB_W, 0.06, CAB_D), matFrameGray);
+    floorPlate.position.set(0, BASE_Y, 0);
+    floorPlate.receiveShadow = true;
+    frameGroup.add(floorPlate);
+
+    // 4 vertical corner posts
+    [-CAB_W / 2, CAB_W / 2].forEach(x => {
+      [-CAB_D / 2, CAB_D / 2].forEach(z => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(fT, CAB_H, fT), matFrameGray);
+        post.position.set(x, CAB_CY, z);
+        frameGroup.add(post);
+      });
+    });
+    // Middle vertical divider posts along Z
+    [-CAB_W / 2, CAB_W / 2].forEach(x => {
+      [-0.45, 0.55].forEach(z => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(fT * 0.85, CAB_H, fT * 0.85), matFrameGray);
+        post.position.set(x, CAB_CY, z);
+        frameGroup.add(post);
+      });
+    });
+    // Top perimeter rails
+    [-CAB_W / 2, CAB_W / 2].forEach(x => {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(fT, fT, CAB_D), matFrameGray);
+      r.position.set(x, BASE_Y + CAB_H, 0);
+      frameGroup.add(r);
+    });
+    [-CAB_D / 2, -0.45, 0.55, CAB_D / 2].forEach(z => {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(CAB_W, fT, fT), matFrameGray);
+      r.position.set(0, BASE_Y + CAB_H, z);
+      frameGroup.add(r);
+    });
+    // Rear horizontal middle bar
+    const rearMidBar = new THREE.Mesh(new THREE.BoxGeometry(CAB_W, fT, fT), matFrameGray);
+    rearMidBar.position.set(0, BASE_Y + CAB_H * 0.45, -CAB_D / 2);
+    frameGroup.add(rearMidBar);
+
+    // Dual overhead interior LED illumination bars mounted inside top frame (controlled by 照明 button)
+    [0.85, -0.55].forEach(lz => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.032, 0.065), matCabinetLightBar);
+      bar.position.set(0, BASE_Y + CAB_H - 0.06, lz);
+      frameGroup.add(bar);
+    });
+
+    // Top two white latch lugs (1000014374, 1000014360)
+    [-0.5, 0.5].forEach(x => {
+      const lug = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.18), matWhiteSteel);
+      lug.position.set(x, BASE_Y + CAB_H + 0.08, CAB_D / 2 - 0.12);
+      frameGroup.add(lug);
+    });
+
+    // Bottom sliding steel rails inside cabinet (1000014368)
+    [-0.52, 0.52].forEach(x => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.9), matDarkSteel);
+      rail.position.set(x, BASE_Y + 0.07, 0.15);
+      frameGroup.add(rail);
+    });
+
+    // Perimeter Hex Bolts along Front, Rear & Top Frames (1000014374, 1000014358, 1000014370)
+    const boltGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.025, 6);
+    [-CAB_D / 2 - 0.032, CAB_D / 2 + 0.032].forEach(bz => {
+      for (let i = -3; i <= 3; i++) {
+        [BASE_Y + 0.02, BASE_Y + CAB_H - 0.02].forEach(by => {
+          const b = new THREE.Mesh(boltGeo, matAluminum);
+          b.rotation.x = Math.PI / 2;
+          b.position.set(i * 0.31, by, bz);
+          frameGroup.add(b);
+        });
+      }
+      for (let j = 1; j <= 5; j++) {
+        [-CAB_W / 2 + 0.02, CAB_W / 2 - 0.02].forEach(bx => {
+          const b = new THREE.Mesh(boltGeo, matAluminum);
+          b.rotation.x = Math.PI / 2;
+          b.position.set(bx, BASE_Y + j * (CAB_H / 6), bz);
+          frameGroup.add(b);
+        });
+      }
+    });
+    // Top perimeter bolts
+    for (let k = -4; k <= 4; k++) {
+      [-CAB_W / 2 + 0.02, CAB_W / 2 - 0.02].forEach(bx => {
+        const b = new THREE.Mesh(boltGeo, matAluminum);
+        b.position.set(bx, BASE_Y + CAB_H + 0.035, k * 0.37);
+        frameGroup.add(b);
+      });
+    }
+    // Lower circular transparent inspection ports on both rear sides (1000014361, 1000014359)
+    [-1, 1].forEach(side => {
+      const portGroup = new THREE.Group();
+      portGroup.position.set(side * (CAB_W / 2 + 0.05), BASE_Y + 0.42, -1.16);
+      const portCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.14, 24, 1, true), matAcrylic);
+      portCyl.rotation.z = Math.PI / 2;
+      acrylicMeshes.push(portCyl);
+      portGroup.add(portCyl);
+      const portRing = new THREE.Mesh(new THREE.RingGeometry(0.21, 0.29, 24), matAcrylic);
+      portRing.rotation.y = Math.PI / 2;
+      portRing.position.x = side * 0.07;
+      acrylicMeshes.push(portRing);
+      portGroup.add(portRing);
+      for (let b = 0; b < 6; b++) {
+        const a = (b / 6) * Math.PI * 2;
+        const pb = new THREE.Mesh(boltGeo, matAluminum);
+        pb.rotation.z = Math.PI / 2;
+        pb.position.set(side * 0.075, Math.sin(a) * 0.25, Math.cos(a) * 0.25);
+        portGroup.add(pb);
+      }
+      if (side === -1) {
+        const miniWarn = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.2, 0.11),
+          new THREE.MeshBasicMaterial({ map: createPlateTexture('严禁带电', '打开', '#e2e8f0', '#0f172a') })
+        );
+        miniWarn.rotation.y = -Math.PI / 2;
+        miniWarn.position.set(-0.06, 0, 0);
+        portGroup.add(miniWarn);
+      }
+      frameGroup.add(portGroup);
+    });
+
+    // Protruding Left-Side (-X) Transparent Auxiliary Junction Box (1000014359, 1000014370)
+    const auxJBox = new THREE.Group();
+    auxJBox.position.set(-CAB_W / 2 - 0.14, BASE_Y + 1.65, 0.28);
+    const auxShell = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.54, 0.52), matAcrylic);
+    auxShell.renderOrder = 11;
+    acrylicMeshes.push(auxShell);
+    auxJBox.add(auxShell);
+    // 3 blue round terminal blocks inside + 3 brass feed-through studs
+    [-0.14, 0.04, 0.16].forEach((by, idx) => {
+      const disk = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.06, 16), matBlueChassis);
+      disk.rotation.z = Math.PI / 2;
+      disk.position.set(0.04, by, idx === 1 ? -0.09 : 0.09);
+      auxJBox.add(disk);
+    });
+    [-0.14, 0, 0.14].forEach(by => {
+      const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 10), matBrass);
+      stud.rotation.x = Math.PI / 2;
+      stud.position.set(0.05, by, -0.26);
+      auxJBox.add(stud);
+    });
+    const auxWarn = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.18, 0.11),
+      new THREE.MeshBasicMaterial({ map: createPlateTexture('严禁带电', '打开', '#cbd5e1', '#0f172a') })
+    );
+    auxWarn.rotation.y = -Math.PI / 2;
+    auxWarn.position.set(-0.135, 0.06, 0);
+    auxJBox.add(auxWarn);
+    registerPickable(auxJBox, 'aux_jbox', '左侧透明辅助接线腔');
+    registerExplode(auxJBox, new THREE.Vector3(-2.1, 0.55, 0.2));
+    frameGroup.add(auxJBox);
+
+    rootModel.add(frameGroup);
+
+    // --- C. RIGHT (+X) OPAQUE STEEL INTERLOCK PANEL & DETAILED MECHANISM (image_fa11f2 / 1000014361) ---
+    const leftInterlockGroup = new THREE.Group();
+    const panelX = CAB_W / 2 + 0.01;
+    const leftSteelPanel = new THREE.Mesh(new THREE.BoxGeometry(0.06, CAB_H, 1.12), matWhiteSteel);
+    leftSteelPanel.position.set(panelX, CAB_CY, CAB_D / 2 - 0.56);
+    leftInterlockGroup.add(leftSteelPanel);
+
+    const matZincSteel = new THREE.MeshStandardMaterial({ color: cLin(0x9ea596), roughness: 0.2, metalness: 0.92, envMapIntensity: 1.3 });
+    const mechZ = CAB_D / 2 - 0.76; // Z position of the vertical dual-shaft interlock column
+    const upperShaftY = BASE_Y + 0.92;
+    const lowerShaftY = BASE_Y + 0.42;
+
+    // 1) Upper Rotary Operating Shaft (上操作轴 - Manual Breaker Open/Close)
+    const opHandlePivot = new THREE.Group();
+    opHandlePivot.position.set(panelX + 0.04, upperShaftY, mechZ);
+    const upCollar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.08, 22), matZincSteel);
+    upCollar1.rotation.z = Math.PI / 2;
+    opHandlePivot.add(upCollar1);
+    const upCollar2 = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.085, 0.14, 20), matZincSteel);
+    upCollar2.rotation.z = Math.PI / 2;
+    upCollar2.position.x = 0.05;
+    opHandlePivot.add(upCollar2);
+    // Central square wrench drive head
+    const upSqHead = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.055, 0.055), matDarkSteel);
+    upSqHead.position.x = 0.13;
+    opHandlePivot.add(upSqHead);
+    // Small index lug on upper shaft
+    const upIndexLug = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 0.045), matZincSteel);
+    upIndexLug.position.set(0.04, 0.08, 0);
+    opHandlePivot.add(upIndexLug);
+    registerPickable(opHandlePivot, 'manual_breaker_shaft', '右侧上操作轴（点击手动分合闸）');
+    leftInterlockGroup.add(opHandlePivot);
+
+    // Small rectangular stop block on the front (+Z) side of upper shaft
+    const upStopBlock = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 0.16), matZincSteel);
+    upStopBlock.position.set(panelX + 0.04, upperShaftY + 0.02, mechZ + 0.19);
+    leftInterlockGroup.add(upStopBlock);
+
+    // Sculpted White Crescent Arc-Limit Plate ABOVE upper shaft (image_fa11f2)
+    const arcShape = new THREE.Shape();
+    arcShape.absarc(0, 0, 0.15, 0.2, Math.PI - 0.2, false);
+    arcShape.absarc(0, 0, 0.095, Math.PI - 0.2, 0.2, true);
+    const arcExtrude = new THREE.ExtrudeGeometry(arcShape, { depth: 0.028, bevelEnabled: false });
+
+    const topCrescent = new THREE.Mesh(arcExtrude, matWhiteSteel);
+    topCrescent.rotation.y = Math.PI / 2;
+    topCrescent.position.set(panelX + 0.03, upperShaftY + 0.22, mechZ);
+    leftInterlockGroup.add(topCrescent);
+    // Bolt heads on top crescent
+    [-0.1, 0.1].forEach(dz => {
+      const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.04, 8), matFrameGray);
+      cb.rotation.z = Math.PI / 2;
+      cb.position.set(panelX + 0.045, upperShaftY + 0.27, mechZ + dz);
+      leftInterlockGroup.add(cb);
+    });
+
+    // 2) Vertical 4-Bolt Interlock Guide Housing + Sliding Vertical Interlock Bolt (between upper & lower shafts)
+    const vGuideGroup = new THREE.Group();
+    vGuideGroup.position.set(panelX + 0.055, (upperShaftY + lowerShaftY) / 2, mechZ);
+    const vHousing = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.2), matZincSteel);
+    vGuideGroup.add(vHousing);
+    // 4 corner hex mounting bolts on vertical guide housing
+    [-0.085, 0.085].forEach(by => {
+      [-0.07, 0.07].forEach(bz => {
+        const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.035, 6), matAluminum);
+        hb.rotation.z = Math.PI / 2;
+        hb.position.set(0.05, by, bz);
+        vGuideGroup.add(hb);
+      });
+    });
+    // Small rotary toggle/trip lever mounted on front (+Z) side of vertical interlock housing
+    const vTogglePivot = new THREE.Group();
+    vTogglePivot.position.set(0.05, 0.02, 0.12);
+    const vToggleHub = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12), matZincSteel);
+    vToggleHub.rotation.z = Math.PI / 2;
+    vTogglePivot.add(vToggleHub);
+    const vToggleArm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.13, 8), matAluminum);
+    vToggleArm.rotation.x = 0.65;
+    vToggleArm.position.set(0.02, -0.04, 0.04);
+    vTogglePivot.add(vToggleArm);
+    vGuideGroup.add(vTogglePivot);
+
+    // Animated Vertical Interlock Plunger Rod (slides up/down between upper & lower shaft)
+    const vInterlockBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.44, 14), matAluminum);
+    vInterlockBolt.position.set(0.015, 0, 0);
+    vGuideGroup.add(vInterlockBolt);
+    leftInterlockGroup.add(vGuideGroup);
+
+    // 3) Lower Rotary Interlock Shaft (下操作轴) + Rear-Side Crescent Limit Plate
+    const lowerShaftPivot = new THREE.Group();
+    lowerShaftPivot.position.set(panelX + 0.04, lowerShaftY, mechZ);
+    const loCollar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.08, 22), matZincSteel);
+    loCollar1.rotation.z = Math.PI / 2;
+    lowerShaftPivot.add(loCollar1);
+    const loCollar2 = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.078, 0.13, 20), matZincSteel);
+    loCollar2.rotation.z = Math.PI / 2;
+    loCollar2.position.x = 0.05;
+    lowerShaftPivot.add(loCollar2);
+    const loSqHead = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), matDarkSteel);
+    loSqHead.position.x = 0.12;
+    lowerShaftPivot.add(loSqHead);
+    leftInterlockGroup.add(lowerShaftPivot);
+
+    // Sculpted White Crescent Arc-Limit Plate TO THE REAR (-Z) of lower shaft (image_fa11f2)
+    const rightCrescent = new THREE.Mesh(arcExtrude, matWhiteSteel);
+    rightCrescent.rotation.y = Math.PI / 2;
+    rightCrescent.rotation.x = Math.PI / 2;
+    rightCrescent.position.set(panelX + 0.03, lowerShaftY, mechZ - 0.2);
+    leftInterlockGroup.add(rightCrescent);
+
+    // 4) Horizontal Front-Door Interlock Guide Housing + Sliding Lock Plunger (前门水平闭锁插销机构)
+    const hGuideGroup = new THREE.Group();
+    hGuideGroup.position.set(panelX + 0.055, lowerShaftY, mechZ + 0.36);
+    const hPlate = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.21, 0.22), matZincSteel);
+    hPlate.position.x = -0.02;
+    hGuideGroup.add(hPlate);
+    const hBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 16), matZincSteel);
+    hBarrel.rotation.x = Math.PI / 2;
+    hBarrel.position.x = 0.03;
+    hGuideGroup.add(hBarrel);
+    // 4 corner hex bolts on horizontal guide housing
+    [-0.08, 0.08].forEach(by => {
+      [-0.085, 0.085].forEach(bz => {
+        const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.04, 6), matAluminum);
+        hb.rotation.z = Math.PI / 2;
+        hb.position.set(0.015, by, bz);
+        hGuideGroup.add(hb);
+      });
+    });
+    leftInterlockGroup.add(hGuideGroup);
+
+    // Animated Horizontal Door-Interlock Sliding Bolt (engages front-right door latch!)
+    const hLockPlungerGroup = new THREE.Group();
+    hLockPlungerGroup.position.set(panelX + 0.085, lowerShaftY, mechZ + 0.36);
+    const hRod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.72, 12), matAluminum);
+    hRod.rotation.x = Math.PI / 2;
+    hLockPlungerGroup.add(hRod);
+    // Small downward angled release pin tab just in front of horizontal housing (image_fa11f2)
+    const hPinTab = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.11, 8), matZincSteel);
+    hPinTab.rotation.x = 0.35;
+    hPinTab.position.set(0.01, -0.055, 0.18);
+    hLockPlungerGroup.add(hPinTab);
+    leftInterlockGroup.add(hLockPlungerGroup);
+
+    // 5) Front Quick-Open Door Locking Levers + Top C-Hook & 4 Stepped White Hinge Blocks (both sides)
+    const doorLeversGroup = new THREE.Group();
+    [-1, 1].forEach(side => {
+      const leverPivot = new THREE.Group();
+      leverPivot.position.set(side * (CAB_W / 2 + 0.12), BASE_Y + 1.25, CAB_D / 2 - 0.08);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.35, 12), matZincSteel);
+      rod.position.y = -0.22;
+      leverPivot.add(rod);
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.38, 12), matRubberBlack);
+      grip.position.y = -0.68;
+      leverPivot.add(grip);
+      // Curved C-shaped cam hook at top of front door lever (image_fa11f2)
+      const cHook = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 10, 18, Math.PI * 1.1), matZincSteel);
+      cHook.rotation.y = Math.PI / 2;
+      cHook.rotation.z = Math.PI * 0.45;
+      cHook.position.set(0, 0.62, 0.06);
+      leverPivot.add(cHook);
+      // 4 white stepped door latch/hinge blocks along front edge
+      [0.85, 0.42, -0.15, -0.88].forEach(by => {
+        const br = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.22), matWhiteSteel);
+        br.position.set(-side * 0.07, by, 0);
+        leverPivot.add(br);
+      });
+      doorLeversGroup.add(leverPivot);
+    });
+    leftInterlockGroup.add(doorLeversGroup);
+
+    registerPickable(leftSteelPanel, 'interlock_panel', '右侧钢制机械闭锁面板（点击锁闭/解锁前门）');
+    registerPickable(vGuideGroup, 'interlock_panel', '竖向四螺栓五防联锁块（点击锁闭/解锁前门）');
+    registerPickable(lowerShaftPivot, 'interlock_panel', '下闭锁操作轴（点击锁闭/解锁前门）');
+    registerPickable(hGuideGroup, 'interlock_panel', '水平闭锁插销座（点击锁闭/解锁前门）');
+    registerPickable(hLockPlungerGroup, 'interlock_panel', '前门水平闭锁插销（点击锁闭/解锁前门）');
+    registerPickable(doorLeversGroup, 'interlock_panel', '前门快开门锁手柄（点击锁闭/解锁前门）');
+    registerExplode(leftInterlockGroup, new THREE.Vector3(2.0, 0, 0.35));
+    rootModel.add(leftInterlockGroup);
+
+    // --- D. FRONT SECONDARY CONTROL COMPARTMENT (1000014374, 1000014360) ---
+    const frontControlGroup = new THREE.Group();
+    const frontZ = CAB_D / 2 - 0.16;
+
+    // 1) ZNCK Microcomputer Protection Device (Top-Left)
+    const znckGroup = new THREE.Group();
+    znckGroup.position.set(-0.42, BASE_Y + 1.78, frontZ);
+    const znckBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.44, 0.18), matWhiteSteel);
+    znckGroup.add(znckBody);
+    const znckScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.25), matLCDScreen);
+    znckScreen.position.set(0, 0.03, 0.095);
+    znckGroup.add(znckScreen);
+    // Dynamic status & fault LEDs below ZNCK LCD (LED 0: 电源绿, LED 1: 合闸红, LED 2: 故障告警闪红)
+    const matZnckRunLED = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: new THREE.Color(0xef4444), emissiveIntensity: 0 });
+    const matZnckFaultLED = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: new THREE.Color(0xff1111), emissiveIntensity: 0 });
+    for (let i = 0; i < 6; i++) {
+      const lMat = i === 0 ? matGreenLED : (i === 1 ? matZnckRunLED : (i === 2 ? matZnckFaultLED : matFrameGray));
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), lMat);
+      led.position.set(-0.2 + i * 0.08, -0.15, 0.095);
+      znckGroup.add(led);
+    }
+    registerPickable(znckGroup, 'znck', 'ZNCK 矿用微机保护装置');
+    frontControlGroup.add(znckGroup);
+
+    // 2) Red Digital Meter (Top-Right)
+    const meterGroup = new THREE.Group();
+    meterGroup.position.set(0.48, BASE_Y + 1.78, frontZ);
+    const meterBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.16), matWhiteSteel);
+    meterGroup.add(meterBody);
+    const meterFace = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.02), matRubberBlack);
+    meterFace.position.set(0, 0, 0.08);
+    meterGroup.add(meterFace);
+    const meterDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.11), matMeterScreen);
+    meterDisp.position.set(0, 0.08, 0.093);
+    meterGroup.add(meterDisp);
+    // 4-way arrow keypad buttons on meter face (1000014374)
+    [[0, -0.04], [0, -0.12], [-0.045, -0.08], [0.045, -0.08], [0, -0.08]].forEach(([kx, ky]) => {
+      const kb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 10), matAluminum);
+      kb.rotation.x = Math.PI / 2;
+      kb.position.set(kx, ky, 0.092);
+      meterGroup.add(kb);
+    });
+    registerPickable(meterGroup, 'meter', '智能数显监控仪表');
+    frontControlGroup.add(meterGroup);
+
+    // 2.5) Center Yellow/Tan 3-Knob Switch Sub-Panel (1000014374, 1000014360)
+    const subPanelGroup = new THREE.Group();
+    subPanelGroup.position.set(0.04, BASE_Y + 1.46, frontZ - 0.06);
+    const subPlate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.04), new THREE.MeshStandardMaterial({ color: 0xd4b262, roughness: 0.2, metalness: 0.6, envMapIntensity: 1.45 }));
+    subPanelGroup.add(subPlate);
+    [-0.12, -0.02, 0.08].forEach(kx => {
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.04, 12), matRubberBlack);
+      knob.rotation.x = Math.PI / 2;
+      knob.position.set(kx, 0, 0.035);
+      subPanelGroup.add(knob);
+    });
+    const toggleSw = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 8), matAluminum);
+    toggleSw.rotation.x = Math.PI / 2.5;
+    toggleSw.position.set(0.16, 0, 0.035);
+    subPanelGroup.add(toggleSw);
+    registerPickable(subPanelGroup, 'sub_panel', '电源/远控切换旋钮板');
+    frontControlGroup.add(subPanelGroup);
+
+    // Top-left black cable gland port (1000014374)
+    const gland = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.14, 14), matRubberBlack);
+    gland.rotation.z = Math.PI / 2;
+    gland.position.set(-0.84, BASE_Y + 1.92, frontZ - 0.04);
+    frontControlGroup.add(gland);
+
+    // 3) Silver Perforated Switching Power Supply (Middle-Right)
+    const psuGroup = new THREE.Group();
+    psuGroup.position.set(0.44, BASE_Y + 1.24, frontZ - 0.02);
+    const psuBox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.34, 0.22), matAluminum);
+    psuGroup.add(psuBox);
+    // Ventilation slots visual detail
+    for (let i = -4; i <= 4; i++) {
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.06, 0.01), matDarkSteel);
+      slot.position.set(i * 0.075, 0.11, 0.112);
+      psuGroup.add(slot);
+      const slot2 = slot.clone();
+      slot2.position.y = -0.11;
+      psuGroup.add(slot2);
+    }
+    registerPickable(psuGroup, 'psu', '多孔散热开关电源');
+    frontControlGroup.add(psuGroup);
+
+    // 4) Middle Horizontal Button Bar (6 Round Push Buttons)
+    const btnBarGroup = new THREE.Group();
+    btnBarGroup.position.set(0.02, BASE_Y + 0.88, frontZ + 0.02);
+    const btnHousing = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.24, 0.14), matWhiteSteel);
+    btnBarGroup.add(btnHousing);
+    const labelStrip = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.1), new THREE.MeshBasicMaterial({ map: createButtonStripTexture() }));
+    labelStrip.position.set(0, 0.16, 0.072);
+    btnBarGroup.add(labelStrip);
+
+    const btnActions = [
+      { key: 'monitor', label: '按钮：监视（自检）', color: 0x38bdf8 },
+      { key: 'light', label: '按钮：照明开关', color: 0xfef08a },
+      { key: 'reset', label: '按钮：故障复位', color: 0xf59e0b },
+      { key: 'leakage', label: '按钮：漏电试验', color: 0xa855f7 },
+      { key: 'close', label: '按钮：电动合闸', color: 0xef4444 },
+      { key: 'open', label: '按钮：电动分闸', color: 0x22c55e }
+    ];
+    btnActions.forEach((b, idx) => {
+      const bx = -0.45 + idx * 0.18;
+      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.06, 0.03, 18), matFrameGray);
+      bezel.rotation.x = Math.PI / 2;
+      bezel.position.set(bx, 0, 0.075);
+      btnBarGroup.add(bezel);
+
+      const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.042, 0.042, 0.04, 18),
+        new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.16, metalness: 0.58, envMapIntensity: 1.5 })
+      );
+      cap.rotation.x = Math.PI / 2;
+      cap.position.set(bx, 0, 0.095);
+      cap.userData.panelBtn = b.key;
+      cap.userData.compKey = 'buttons';
+      cap.userData.label = b.label;
+      cap.userData.baseZ = 0.095;
+      pickableObjects.push(cap);
+      buttonMeshes[b.key] = cap;
+      btnBarGroup.add(cap);
+    });
+    frontControlGroup.add(btnBarGroup);
+
+    // 5) Bottom DIN Rail: Relays, Small Transformer & Orange Terminal Block (1000014374)
+    const dinRail = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.22), matFrameGray);
+    dinRail.position.set(0, BASE_Y + 0.18, frontZ - 0.05);
+    frontControlGroup.add(dinRail);
+
+    // Relays & small transformer on bottom rail
+    [-0.5, -0.3, -0.08, 0.16].forEach((rx, i) => {
+      const relay = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.22 + (i % 2) * 0.05, 0.16),
+        i === 1 ? matAcrylic : (i === 3 ? matAluminum : matDarkSteel)
+      );
+      relay.position.set(rx, BASE_Y + 0.32, frontZ - 0.04);
+      frontControlGroup.add(relay);
+    });
+    // Iconic Orange Terminal Block on bottom right with multi-colored wire leads (1000014374)
+    const termBlock = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.44, 0.14), matOrangeTerminal);
+    termBlock.position.set(0.56, BASE_Y + 0.38, frontZ - 0.02);
+    frontControlGroup.add(termBlock);
+    const wireColors = [0xef4444, 0x22c55e, 0x3b82f6, 0xeab308, 0xef4444, 0x22c55e, 0x1e293b];
+    wireColors.forEach((wc, wi) => {
+      const wy = BASE_Y + 0.2 + wi * 0.058;
+      const wSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 6), new THREE.MeshStandardMaterial({ color: wc, roughness: 0.6 }));
+      wSeg.rotation.z = Math.PI / 2;
+      wSeg.position.set(0.68, wy, frontZ - 0.02);
+      frontControlGroup.add(wSeg);
+    });
+    // Middle acrylic shelf & bottom relay acrylic shield (1000014374)
+    const midShelf = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.025, 0.28), matAcrylic);
+    midShelf.position.set(0, BASE_Y + 1.04, frontZ - 0.05);
+    acrylicMeshes.push(midShelf);
+    frontControlGroup.add(midShelf);
+    const botShield = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.24, 0.02), matAcrylic);
+    botShield.position.set(-0.04, BASE_Y + 0.28, frontZ + 0.06);
+    acrylicMeshes.push(botShield);
+    frontControlGroup.add(botShield);
+
+    // Green LED Accent Strip around front control perimeter (1000014374)
+    const greenStripTop = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.03, 0.03), matGreenLED);
+    greenStripTop.position.set(0, BASE_Y + CAB_H - 0.12, frontZ + 0.02);
+    frontControlGroup.add(greenStripTop);
+    const greenStripLeft = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.9, 0.03), matGreenLED);
+    greenStripLeft.position.set(-0.88, BASE_Y + 1.2, frontZ + 0.02);
+    frontControlGroup.add(greenStripLeft);
+
+    // Curved spiral wiring harnesses on left & right (1000014374)
+    function addWireTube(points, radius = 0.035, color = 0x94a3b8) {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geo = new THREE.TubeGeometry(curve, 20, radius, 8, false);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.5, envMapIntensity: 1.4 }));
+      frontControlGroup.add(mesh);
+    }
+    addWireTube([
+      new THREE.Vector3(-0.68, BASE_Y + 1.7, frontZ - 0.04),
+      new THREE.Vector3(-0.78, BASE_Y + 1.25, frontZ + 0.04),
+      new THREE.Vector3(-0.55, BASE_Y + 0.88, frontZ)
+    ]);
+    addWireTube([
+      new THREE.Vector3(0.58, BASE_Y + 0.88, frontZ),
+      new THREE.Vector3(0.76, BASE_Y + 0.65, frontZ + 0.02),
+      new THREE.Vector3(0.62, BASE_Y + 0.35, frontZ - 0.02)
+    ]);
+
+    registerExplode(frontControlGroup, new THREE.Vector3(0, 0.2, 2.2));
+    rootModel.add(frontControlGroup);
+
+    // --- E. TRANSVERSE LAMINATED TRANSFORMER (1000014370) ---
+    const xfmrGroup = new THREE.Group();
+    xfmrGroup.position.set(0, BASE_Y + 1.72, 0.85);
+    const xfmrCore = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.42, 0.46), matIronCore);
+    xfmrGroup.add(xfmrCore);
+    const xfmrSide1 = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.44, 0.08), matAluminum);
+    xfmrSide1.position.z = 0.22;
+    xfmrGroup.add(xfmrSide1);
+    const xfmrSide2 = xfmrSide1.clone();
+    xfmrSide2.position.z = -0.22;
+    xfmrGroup.add(xfmrSide2);
+    // Top metallic nameplate & front terminal studs row (1000014370)
+    const xfmrPlate = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 0.14),
+      new THREE.MeshBasicMaterial({ map: createPlateTexture('JSJW-6', '电压互感器', '#1e293b', '#e2e8f0') })
+    );
+    xfmrPlate.rotation.x = -Math.PI / 2;
+    xfmrPlate.position.set(0.1, 0.215, 0);
+    xfmrGroup.add(xfmrPlate);
+    for (let s = -3; s <= 3; s++) {
+      const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.06, 8), matBrass);
+      stud.position.set(s * 0.16, 0.23, 0.22);
+      xfmrGroup.add(stud);
+    }
+    registerPickable(xfmrGroup, 'transformer', '横向叠片电压/控制变压器');
+    registerExplode(xfmrGroup, new THREE.Vector3(0, 2.0, 0.75));
+    rootModel.add(xfmrGroup);
+
+    // --- F. DRAW-OUT BLUE TRUCK + 3-PHASE VACUUM BREAKER + [Exib]I BOX (1000014368, 1000014359) ---
+    const truckGroup = new THREE.Group();
+    // Base position Z = 0.25 (试验位), slides back to Z = -0.08 (工作位)
+    truckGroup.position.set(0, BASE_Y + 0.14, 0.25);
+
+    // Blue steel mechanism chassis (explodes downward-forward during 爆炸视图)
+    const blueChassisGroup = new THREE.Group();
+    const blueBox = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.92, 0.88), matBlueChassis);
+    blueBox.position.set(0, 0.48, 0.15);
+    blueBox.castShadow = true;
+    blueChassisGroup.add(blueBox);
+    [-0.52, 0.52].forEach(rx => {
+      [-0.2, 0.4].forEach(rz => {
+        const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 16), matDarkSteel);
+        roller.rotation.z = Math.PI / 2;
+        roller.position.set(rx, 0.06, rz);
+        blueChassisGroup.add(roller);
+      });
+    });
+    registerExplode(blueChassisGroup, new THREE.Vector3(0, -0.75, 1.05));
+    truckGroup.add(blueChassisGroup);
+
+    // Left-side (-X) [Exib]I Metal Protection Box sub-assembly (explodes outward to -X)
+    const exibGroup = new THREE.Group();
+    const exibBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.56), matWhiteSteel);
+    exibBox.position.set(-0.66, 0.52, 0.18);
+    exibGroup.add(exibBox);
+    const exibLabel = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.42, 0.22),
+      new THREE.MeshBasicMaterial({ map: createPlateTexture('[Exib] I', '矿用本安模块', '#e2e8f0', '#0f172a') })
+    );
+    exibLabel.rotation.y = -Math.PI / 2;
+    exibLabel.position.set(-0.755, 0.58, 0.18);
+    exibGroup.add(exibLabel);
+    const pcbStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.44), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.2, metalness: 0.45, envMapIntensity: 1.4 }));
+    pcbStrip.position.set(-0.66, 0.905, 0.18);
+    exibGroup.add(pcbStrip);
+    registerExplode(exibGroup, new THREE.Vector3(-1.65, -0.1, 0.5));
+    truckGroup.add(exibGroup);
+    // Bottom U-shaped truck latch lugs & horizontal locking pin rod (1000014368)
+    [-0.32, 0.32].forEach(lx => {
+      const lug = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.22), matBlueChassis);
+      lug.position.set(lx, 0.12, -0.52);
+      truckGroup.add(lug);
+    });
+    const lockRod = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.84, 12), matFrameGray);
+    lockRod.rotation.z = Math.PI / 2;
+    lockRod.position.set(0, 0.12, -0.62);
+    truckGroup.add(lockRod);
+
+    // 3-Phase Vacuum Interrupter Columns + Slanted Upper HV Tubes + Laminated Copper Contacts + Coil Springs + 5-Ribbed Insulators (1000014372.mp4)
+    const breakerGroup = new THREE.Group();
+    const phaseXs = [-0.46, 0, 0.46];
+    const matHarnessWhite = new THREE.MeshStandardMaterial({ color: cLin(0xd8cfb8), roughness: 0.55, metalness: 0.08 });
+    const matWireRed = new THREE.MeshStandardMaterial({ color: cLin(0xb91c1c), roughness: 0.45 });
+
+    phaseXs.forEach(px => {
+      const phaseUpperGroup = new THREE.Group();
+      // White vertical insulated vacuum interrupter shroud
+      const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.76, 20), matInsulatorWhite);
+      shroud.position.set(px, 1.38, -0.1);
+      phaseUpperGroup.add(shroud);
+
+      // Visible metallic helical compression spring between bottom of white shroud (y=1.0) and blue chassis top (y=0.94) (1000014372.mp4)
+      for (let sp = 0; sp < 4; sp++) {
+        const coil = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.013, 8, 18), matAluminum);
+        coil.rotation.x = Math.PI / 2;
+        coil.position.set(px, 0.95 + sp * 0.028, -0.1);
+        phaseUpperGroup.add(coil);
+      }
+
+      // Iconic U-shaped white insulating barrier shroud + center hex nut at top
+      const uArc = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 10, 20, Math.PI), matInsulatorWhite);
+      uArc.rotation.x = Math.PI / 2;
+      uArc.position.set(px, 1.74, -0.06);
+      phaseUpperGroup.add(uArc);
+      [-0.17, 0.17].forEach(ox => {
+        const uLeg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.28), matInsulatorWhite);
+        uLeg.position.set(px + ox, 1.72, -0.2);
+        phaseUpperGroup.add(uLeg);
+      });
+      const centerBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 6), matDarkSteel);
+      centerBolt.position.set(px, 1.78, -0.08);
+      phaseUpperGroup.add(centerBolt);
+
+      // Exact upper axis alignment: truckGroup local y = 1.48 === world BASE_Y + 1.62 (dead-center of upper white insulators!)
+      const upAxisY = 1.48;
+
+      // SLANTED Diagonal Upper Translucent HV Conductor Tube (1000014372.mp4: runs diagonally down from upper-front into upper contact jaw/CT!)
+      const pTopFront = new THREE.Vector3(px, 1.84, 0.34);
+      const pUpperJaw = new THREE.Vector3(px, upAxisY + 0.04, -0.34);
+      const diagVec = new THREE.Vector3().subVectors(pUpperJaw, pTopFront);
+      const diagLen = diagVec.length();
+      const diagMid = new THREE.Vector3().addVectors(pTopFront, pUpperJaw).multiplyScalar(0.5);
+      const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, diagLen, 14), matBusbarHV);
+      bridge.position.copy(diagMid);
+      bridge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diagVec.clone().normalize());
+      phaseUpperGroup.add(bridge);
+
+      // Front round brown insulator disc terminal at upper-front start of slanted tube
+      const frontDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.035, 18), matEpoxyBrown);
+      frontDisc.rotation.x = Math.PI / 2;
+      frontDisc.position.copy(pTopFront);
+      phaseUpperGroup.add(frontDisc);
+
+      // 3 distinct glowing red LED beads chasing diagonally down the slanted upper HV tube (1000014372.mp4!)
+      for (let b = 0; b < 3; b++) {
+        const frac = 0.28 + b * 0.24;
+        const beadPos = new THREE.Vector3().lerpVectors(pTopFront, pUpperJaw, frac);
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.033, 10, 10), matHVRedBead);
+        bead.position.set(beadPos.x, beadPos.y + 0.02, beadPos.z);
+        hvRedBeads.push({ mesh: bead, phase: b * 0.8 });
+        phaseUpperGroup.add(bead);
+      }
+
+      // Upper Laminated Copper Contact Block & Brass Clamping Bolts between Vacuum Interrupter and CT (1000014372.mp4)
+      const upperJawBlock = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.26), matCopper);
+      upperJawBlock.position.set(px, upAxisY, -0.30);
+      phaseUpperGroup.add(upperJawBlock);
+      [-0.24, -0.34].forEach(bz => {
+        const jBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.095, 6), matBrass);
+        jBolt.position.set(px, upAxisY, bz);
+        phaseUpperGroup.add(jBolt);
+      });
+
+      // Bare copper plug/contact shaft emerging through CT & inserting straight INTO the upper white insulator socket in 工作位!
+      const copperPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.42, 14), matCopper);
+      copperPlug.rotation.x = Math.PI / 2;
+      copperPlug.position.set(px, upAxisY, -0.58);
+      phaseUpperGroup.add(copperPlug);
+
+      // Outer 2 Current Transformers (LZZBJ9) mounted on truck, sleeved concentrically around upper copper conductor, with secondary red/black leads
+      if (px !== 0) {
+        const ctSleeve = new THREE.Group();
+        const ctBody = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.26, 22), matEpoxyBrown);
+        ctBody.rotation.x = Math.PI / 2;
+        ctBody.position.set(px, upAxisY, -0.46);
+        ctSleeve.add(ctBody);
+        const boreRing = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.015, 8, 18), matDarkSteel);
+        boreRing.position.set(px, upAxisY, -0.592);
+        ctSleeve.add(boreRing);
+        // Bottom secondary terminal flange & red/black lead wires emerging under CT (1000014372.mp4)
+        const ctFoot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.16), matEpoxyBrown);
+        ctFoot.position.set(px, upAxisY - 0.18, -0.46);
+        ctSleeve.add(ctFoot);
+        const ctWireCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(px, upAxisY - 0.19, -0.46),
+          new THREE.Vector3(px + (px > 0 ? 0.14 : -0.14), upAxisY - 0.22, -0.34),
+          new THREE.Vector3(px + (px > 0 ? 0.17 : -0.17), upAxisY - 0.12, -0.12)
+        ]);
+        const ctWire = new THREE.Mesh(new THREE.TubeGeometry(ctWireCurve, 12, 0.012, 6, false), matWireRed);
+        ctSleeve.add(ctWire);
+        if (px === -0.46) {
+          const ctPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.11), new THREE.MeshBasicMaterial({ map: createPlateTexture('LZZBJ9', '互感器', '#e2e8f0', '#0f172a') }));
+          ctPlate.rotation.x = -Math.PI / 2;
+          ctPlate.position.set(px, upAxisY + 0.18, -0.46);
+          ctSleeve.add(ctPlate);
+        }
+        registerPickable(ctSleeve, 'ct', '随小车移动的环氧电流互感器（内穿铜导线与二次出线）');
+        registerExplode(ctSleeve, new THREE.Vector3(px * 2.4, 1.15, -0.95));
+        breakerGroup.add(ctSleeve);
+      }
+
+      // Lower horizontal laminated copper output contact arm (aligned with lower insulators at world BASE_Y + 1.02 => local y = 0.88)
+      const lowerArmGroup = new THREE.Group();
+      const lowerBus = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.065, 0.44), matBusbarHV);
+      lowerBus.position.set(px, 0.88, -0.30);
+      lowerArmGroup.add(lowerBus);
+      // Stacked upper copper clamp plate & twin brass bolts on lower contact arm (1000014372.mp4)
+      const lowerClampTop = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.032, 0.26), matCopper);
+      lowerClampTop.position.set(px, 0.925, -0.32);
+      lowerArmGroup.add(lowerClampTop);
+      [-0.25, -0.38].forEach(bz => {
+        const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 6), matBrass);
+        lb.position.set(px, 0.90, bz);
+        lowerArmGroup.add(lb);
+      });
+
+      // Vertical copper strap connecting bottom of vacuum interrupter to lower arm
+      const vTap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 12), matCopper);
+      vTap.position.set(px, 0.93, -0.1);
+      lowerArmGroup.add(vTap);
+
+      // Lower copper collar + bare copper plug rod on the truck (plugs straight INTO the rear lower white insulator socket in 工作位, matching upper row!)
+      const lowerCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.10, 16), matCopper);
+      lowerCollar.rotation.x = Math.PI / 2;
+      lowerCollar.position.set(px, 0.88, -0.52);
+      lowerArmGroup.add(lowerCollar);
+      const lowerCopperPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.28, 14), matCopper);
+      lowerCopperPlug.rotation.x = Math.PI / 2;
+      lowerCopperPlug.position.set(px, 0.88, -0.66);
+      lowerArmGroup.add(lowerCopperPlug);
+
+      // Lower reddish-brown 5-ribbed epoxy post insulator / arrester bolted under lower copper contact arm (1000014372.mp4!)
+      const arrTopBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 10), matBrass);
+      arrTopBolt.position.set(px, 0.84, -0.35);
+      lowerArmGroup.add(arrTopBolt);
+      for (let r = 0; r < 5; r++) {
+        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.074, 0.028, 16), matEpoxyBrown);
+        rib.position.set(px, 0.50 + r * 0.068, -0.35);
+        lowerArmGroup.add(rib);
+      }
+      const coreLower = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 12), matEpoxyBrown);
+      coreLower.position.set(px, 0.65, -0.35);
+      lowerArmGroup.add(coreLower);
+
+      // Metallic bottom clevis yoke & vertical steel drive link connecting insulator bottom down to blue torque crank (1000014372.mp4!)
+      const arrBotCap = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.045, 14), matZincSteel);
+      arrBotCap.position.set(px, 0.45, -0.35);
+      lowerArmGroup.add(arrBotCap);
+      const vertDriveLink = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.30, 10), matAluminum);
+      vertDriveLink.position.set(px, 0.28, -0.35);
+      lowerArmGroup.add(vertDriveLink);
+      // Curved copper grounding lead from bottom of arrester to blue chassis frame
+      const gndCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(px, 0.45, -0.35),
+        new THREE.Vector3(px, 0.28, -0.30),
+        new THREE.Vector3(px, 0.14, -0.20)
+      ]);
+      const gndWire = new THREE.Mesh(new THREE.TubeGeometry(gndCurve, 10, 0.014, 8, false), matWireRed);
+      lowerArmGroup.add(gndWire);
+      const gndLug = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.025, 10), matBrass);
+      gndLug.position.set(px, 0.14, -0.20);
+      lowerArmGroup.add(gndLug);
+
+      registerPickable(lowerArmGroup, 'lower_output', '下出线层叠铜排、梅花触头、五伞裙避雷器及竖向拉杆');
+      registerExplode(phaseUpperGroup, new THREE.Vector3(px * 1.9, 1.25, 0.35));
+      breakerGroup.add(phaseUpperGroup);
+      registerExplode(lowerArmGroup, new THREE.Vector3(px * 2.1, -0.65, -0.45));
+      breakerGroup.add(lowerArmGroup);
+    });
+
+    // Iconic Diagonal White Tape-Wrapped Secondary CT Wiring Harness & Adhesive Tie Clip across right-side white shroud (1000014372.mp4!)
+    const diagHarnessCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.48, 1.25, -0.42),
+      new THREE.Vector3(0.62, 1.38, -0.10),
+      new THREE.Vector3(0.56, 1.54, 0.28)
+    ]);
+    const diagHarness = new THREE.Mesh(new THREE.TubeGeometry(diagHarnessCurve, 16, 0.026, 8, false), matHarnessWhite);
+    breakerGroup.add(diagHarness);
+    const tieClip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.07), matHarnessWhite);
+    tieClip.position.set(0.62, 1.38, -0.10);
+    breakerGroup.add(tieClip);
+
+    registerPickable(breakerGroup, 'breaker', '三相真空断路器（灭弧室）');
+    truckGroup.add(breakerGroup);
+
+    registerPickable(blueBox, 'truck', '蓝色手车抽拉机构（试验位 / 工作位）');
+    registerPickable(exibBox, 'truck', '蓝色手车 & [Exib]I 本安模块');
+    rootModel.add(truckGroup);
+
+    // --- F2. INTERNAL FLOOR-MOUNTED TRUCK PUSH-PULL LINKAGE, CLEVIS FORK & BLUE CRANK ARMS (1000014372.mp4) ---
+    const rightTruckMechGroup = new THREE.Group();
+
+    // Floor-mounted double-ear bolted clevis brackets on both inner sides of bottom rails (1000014372.mp4 bottom)
+    [-0.56, 0.56].forEach(bx => {
+      const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.22), matZincSteel);
+      basePlate.position.set(bx, BASE_Y + 0.045, -0.34);
+      rightTruckMechGroup.add(basePlate);
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.12), matZincSteel);
+      ear.position.set(bx, BASE_Y + 0.10, -0.34);
+      rightTruckMechGroup.add(ear);
+    });
+
+    // Transverse blue-painted floor torque shaft & 3 blue vertical crank arms directly beneath the 3 lower insulators (1000014372.mp4!)
+    const driveShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.24, 14), matBlueChassis);
+    driveShaft.rotation.z = Math.PI / 2;
+    driveShaft.position.set(0, BASE_Y + 0.12, -0.34);
+    rightTruckMechGroup.add(driveShaft);
+
+    const truckLeverPivot = new THREE.Group();
+    truckLeverPivot.position.set(0, BASE_Y + 0.12, -0.34);
+    // Outer steel bell-crank arms + inner blue vertical crank ears
+    [-0.56, 0.56].forEach(rx => {
+      const rockerArm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.30, 0.07), matAluminum);
+      rockerArm.position.set(rx, 0.13, 0);
+      truckLeverPivot.add(rockerArm);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.08, 12), matZincSteel);
+      pin.rotation.z = Math.PI / 2;
+      pin.position.set(rx, 0.25, 0);
+      truckLeverPivot.add(pin);
+    });
+    phaseXs.forEach(px => {
+      const blueEar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.08), matBlueChassis);
+      blueEar.position.set(px, 0.11, 0);
+      truckLeverPivot.add(blueEar);
+    });
+    rightTruckMechGroup.add(truckLeverPivot);
+
+    // Internal horizontal silver steel push-pull rod with threaded hex lock-nut & U-clevis fork (1000014372.mp4 bottom-left!)
+    const truckPushRod = new THREE.Group();
+    truckPushRod.position.set(0.56, BASE_Y + 0.22, 0.12);
+    const pushShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.88, 12), matAluminum);
+    pushShaft.rotation.x = Math.PI / 2;
+    truckPushRod.add(pushShaft);
+    const lockNut = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.04, 6), matZincSteel);
+    lockNut.rotation.x = Math.PI / 2;
+    lockNut.position.z = -0.36;
+    truckPushRod.add(lockNut);
+    const clevisFork = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.12), matZincSteel);
+    clevisFork.position.z = -0.44;
+    truckPushRod.add(clevisFork);
+    rightTruckMechGroup.add(truckPushRod);
+
+    // Secondary internal link bar on -X side (1000014368 foreground)
+    const leftLinkRod = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.44, 12), matZincSteel);
+    leftLinkRod.rotation.x = Math.PI / 2;
+    leftLinkRod.position.set(-0.56, BASE_Y + 0.18, -0.12);
+    rightTruckMechGroup.add(leftLinkRod);
+
+    registerPickable(rightTruckMechGroup, 'truck_lever', '箱内底部手车推拉连杆、U型叉头与蓝色摇臂（点击推入/拉出手车）');
+    registerExplode(rightTruckMechGroup, new THREE.Vector3(0, -1.05, -0.65));
+    rootModel.add(rightTruckMechGroup);
+
+    // --- G. CURRENT TRANSFORMERS (CT) & RIBBED INSULATORS (1000014370, 1000014369) ---
+    const hvFixedGroup = new THREE.Group();
+
+    function createRibbedInsulator(length = 0.34, radius = 0.135) {
+      const g = new THREE.Group();
+      // Compact ceramic body + front collar + rear flange (matching image_fd29f3 proportions)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.68, radius * 0.68, length, 16), matInsulatorWhite);
+      shaft.rotation.x = Math.PI / 2;
+      g.add(shaft);
+      const frontCollar = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.88, radius * 0.88, 0.06, 18), matInsulatorWhite);
+      frontCollar.rotation.x = Math.PI / 2;
+      frontCollar.position.z = length / 2 - 0.03;
+      g.add(frontCollar);
+      const count = 5;
+      for (let i = 0; i < count; i++) {
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.9, 0.026, 18), matInsulatorWhite);
+        skirt.rotation.x = Math.PI / 2;
+        skirt.position.z = -length / 2 + 0.045 + i * ((length - 0.12) / (count - 1));
+        g.add(skirt);
+      }
+      return g;
+    }
+
+    const ctGroup = new THREE.Group();
+    const insGroup = new THREE.Group();
+
+    // Transparent acrylic internal bulkhead separating HV breaker chamber from rear busbar chamber (image_fd29f3)
+    const innerBulkhead = new THREE.Mesh(new THREE.BoxGeometry(CAB_W - 0.12, CAB_H - 0.14, 0.03), matAcrylic);
+    innerBulkhead.position.set(0, CAB_CY, -1.08);
+    acrylicMeshes.push(innerBulkhead);
+    insGroup.add(innerBulkhead);
+
+    phaseXs.forEach(px => {
+      // Compact upper white ribbed porcelain insulator (length 0.34, mounted cleanly against bulkhead at z = -1.08)
+      const upperIns = createRibbedInsulator(0.34, 0.135);
+      upperIns.position.set(px, BASE_Y + 1.62, -0.92);
+      insGroup.add(upperIns);
+
+      // Front recessed brass socket ring on upper white insulator (receives the truck's copper plug when pushed into 工作位!)
+      const socketRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.014, 10, 18), matBrass);
+      socketRing.position.set(px, BASE_Y + 1.62, -0.745);
+      insGroup.add(socketRing);
+      const socketBore = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 14), matDarkSteel);
+      socketBore.rotation.x = Math.PI / 2;
+      socketBore.position.set(px, BASE_Y + 1.62, -0.76);
+      insGroup.add(socketBore);
+      // Through-bulkhead brass/copper conductor rod bridging from insulator rear (-1.09) to rear terminal stud (-1.32)
+      const upperRearRod = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.24, 14), matCopper);
+      upperRearRod.rotation.x = Math.PI / 2;
+      upperRearRod.position.set(px, BASE_Y + 1.62, -1.20);
+      insGroup.add(upperRearRod);
+
+      // Compact lower white ribbed porcelain output insulator socket (pure insulator socket, matching upper row!)
+      const lowerIns = createRibbedInsulator(0.34, 0.135);
+      lowerIns.position.set(px, BASE_Y + 1.02, -0.92);
+      insGroup.add(lowerIns);
+      // Recessed front brass socket ring & bore receiving the truck's lower copper plug rod in 工作位
+      const loSocketRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.014, 10, 18), matBrass);
+      loSocketRing.position.set(px, BASE_Y + 1.02, -0.745);
+      insGroup.add(loSocketRing);
+      const loSocketBore = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 14), matDarkSteel);
+      loSocketBore.rotation.x = Math.PI / 2;
+      loSocketBore.position.set(px, BASE_Y + 1.02, -0.76);
+      insGroup.add(loSocketBore);
+      // Rear copper rod through bulkhead to rear lower output brass stud
+      const lowerRearRod = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.24, 14), matCopper);
+      lowerRearRod.rotation.x = Math.PI / 2;
+      lowerRearRod.position.set(px, BASE_Y + 1.02, -1.20);
+      insGroup.add(lowerRearRod);
+      // Lower output glowing HV indicator bead on the static output terminal
+      const outBead = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), matHVRedBead);
+      outBead.position.set(px, BASE_Y + 1.02, -0.74);
+      hvRedBeads.push({ mesh: outBead, phase: 2.2 + px });
+      insGroup.add(outBead);
+      // Curved secondary/grounding wire from lower insulator mounting flange down to floor lug (1000014372.mp4)
+      if (px === 0.46) {
+        const flgWireCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(px + 0.1, BASE_Y + 0.90, -1.04),
+          new THREE.Vector3(px + 0.14, BASE_Y + 0.50, -0.82),
+          new THREE.Vector3(px + 0.12, BASE_Y + 0.10, -0.45)
+        ]);
+        const flgWire = new THREE.Mesh(new THREE.TubeGeometry(flgWireCurve, 12, 0.011, 6, false), matAluminum);
+        insGroup.add(flgWire);
+      }
+    });
+    registerPickable(ctGroup, 'ct', '环氧浇注电流互感器 (CT)');
+    registerPickable(insGroup, 'insulator', '高压伞裙绝缘子与穿墙套管');
+    registerExplode(ctGroup, new THREE.Vector3(0, 1.4, -0.8));
+    registerExplode(insGroup, new THREE.Vector3(0, 0.45, -1.65));
+    hvFixedGroup.add(ctGroup, insGroup);
+    rootModel.add(hvFixedGroup);
+
+    // --- H. REAR BUSBAR CHAMBER, 3 COMPLETE INPUT BUSBARS & COPPER TAP-OFF CLAMPS (image_f83af4, 1000014358) ---
+    const rearBusbarGroup = new THREE.Group();
+    const CYL_Y = BASE_Y + 1.56;
+    const CYL_Z = -1.24;
+    // Exact 3-phase triangle layout shared by the 3 full-length horizontal busbars and left/right chamber bushings:
+    // [Phase A: Lower-Rear (connects left insulator), Phase B: Upper-Front (connects center insulator), Phase C: Upper-Rear (connects right insulator)]
+    const busbarDefs = [
+      { dy: -0.17, dz: -0.13, insX: -0.46 }, // Left phase -> lower busbar
+      { dy:  0.15, dz:  0.16, insX:  0.00 }, // Center phase -> upper-front busbar
+      { dy:  0.15, dz: -0.13, insX:  0.46 }  // Right phase -> upper-rear busbar
+    ];
+    const matClampPink = new THREE.MeshPhysicalMaterial({ color: cLin(0xc44569), roughness: 0.28, metalness: 0.15, clearcoat: 0.5, envMapIntensity: 1.0 });
+
+    // 3 Complete Horizontal Main HV Busbars spanning cleanly from Left Chamber Bushings to Right Chamber Bushings
+    busbarDefs.forEach((def, idx) => {
+      const by = CYL_Y + def.dy;
+      const bz = CYL_Z + def.dz;
+      // Full-length insulated HV busbar (length 3.04 stops cleanly inside the brass lugs of both side chambers)
+      const busbar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 3.04, 16), matBusbarHV);
+      busbar.rotation.z = Math.PI / 2;
+      busbar.position.set(0, by, bz);
+      rearBusbarGroup.add(busbar);
+
+      // Glowing red LED beads along all 3 horizontal busbars (1000014365)
+      for (let bx = -0.78; bx <= 0.82; bx += 0.32) {
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), matHVRedBead);
+        bead.position.set(bx, by, bz - 0.036);
+        hvRedBeads.push({ mesh: bead, phase: (bx + 1) * 1.4 + idx * 0.9 });
+        rearBusbarGroup.add(bead);
+      }
+
+      // Rear Brass Terminal Stud + Hex Nut on the corresponding upper porcelain insulator (X = def.insX, Y = BASE_Y + 1.62, Z = -1.32)
+      const termPos = new THREE.Vector3(def.insX, BASE_Y + 1.62, -1.32);
+      const busPos = new THREE.Vector3(def.insX, by, bz);
+
+      const rearStud = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.1, 14), matBrass);
+      rearStud.rotation.x = Math.PI / 2;
+      rearStud.position.copy(termPos);
+      rearBusbarGroup.add(rearStud);
+
+      const rearNut = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.035, 6), matBrass);
+      rearNut.rotation.x = Math.PI / 2;
+      rearNut.position.set(termPos.x, termPos.y, termPos.z - 0.03);
+      rearBusbarGroup.add(rearNut);
+
+      // Flat Copper Branch Tap-Off Strap connecting the insulator terminal lug directly to its assigned busbar (image_f83af4 red boxes)
+      const strapVec = new THREE.Vector3().subVectors(busPos, termPos);
+      const strapLen = strapVec.length();
+      const strapMid = new THREE.Vector3().addVectors(termPos, busPos).multiplyScalar(0.5);
+      const copperStrap = new THREE.Mesh(new THREE.BoxGeometry(0.095, strapLen, 0.022), matCopper);
+      copperStrap.position.copy(strapMid);
+      copperStrap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), strapVec.clone().normalize());
+      rearBusbarGroup.add(copperStrap);
+
+      // Copper terminal eye-lug pad bolted around the brass stud
+      const lugPad = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.024, 16), matCopper);
+      lugPad.rotation.x = Math.PI / 2;
+      lugPad.position.set(termPos.x, termPos.y, termPos.z - 0.01);
+      rearBusbarGroup.add(lugPad);
+
+      // Pink/Red Insulated T-Clamp Collar wrapped around the busbar tap-off junction (image_f83af4 red boxes)
+      const clampCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.13, 16), matClampPink);
+      clampCollar.rotation.z = Math.PI / 2;
+      clampCollar.position.copy(busPos);
+      rearBusbarGroup.add(clampCollar);
+
+      // Clamp flange tab & bolt
+      const clampTab = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.055), matClampPink);
+      clampTab.position.set(busPos.x, busPos.y + (def.dy < 0 ? -0.055 : 0.055), busPos.z);
+      rearBusbarGroup.add(clampTab);
+    });
+
+    // Brass center studs on rear lower 3 insulators (1000014358)
+    phaseXs.forEach(px => {
+      const brassStud = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 12), matBrass);
+      brassStud.rotation.x = Math.PI / 2;
+      brassStud.position.set(px, BASE_Y + 1.02, -1.32);
+      rearBusbarGroup.add(brassStud);
+    });
+
+    // Upper-center dark metallic nameplate between insulators (image_f83af4)
+    const upperRearPlate = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.32, 0.18),
+      new THREE.MeshBasicMaterial({ map: createPlateTexture('严禁带电', '打  开', '#1e293b', '#e2e8f0') })
+    );
+    upperRearPlate.rotation.y = Math.PI;
+    upperRearPlate.position.set(0, BASE_Y + 1.72, -1.39);
+    rearBusbarGroup.add(upperRearPlate);
+
+    // Warning plate "严禁带电打开" on rear lower chamber (1000014358, 1000014365)
+    const warnPlate = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.24),
+      new THREE.MeshBasicMaterial({ map: createPlateTexture('严禁带电', '打  开', '#f8fafc', '#0f172a') })
+    );
+    warnPlate.rotation.y = Math.PI;
+    warnPlate.position.set(0, BASE_Y + 0.48, -CAB_D / 2 + 0.12);
+    rearBusbarGroup.add(warnPlate);
+
+    // Rear lower cooling fan on right side (1000014358)
+    const rearFan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 18), matRubberBlack);
+    rearFan.rotation.z = Math.PI / 2;
+    rearFan.position.set(-CAB_W / 2 + 0.12, BASE_Y + 0.45, -1.25);
+    rearBusbarGroup.add(rearFan);
+
+    // Dual Side Transparent Cylindrical Chambers (Left & Right, aligned 1:1 with the 3 horizontal busbars)
+    [-1, 1].forEach(side => {
+      const cylChamber = new THREE.Group();
+      cylChamber.position.set(side * (CAB_W / 2 + 0.52), CYL_Y, CYL_Z);
+
+      // Outer acrylic cylinder
+      const outerCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 1.04, 32, 1, true), matAcrylic);
+      outerCyl.rotation.z = Math.PI / 2;
+      acrylicMeshes.push(outerCyl);
+      cylChamber.add(outerCyl);
+
+      // End flange ring
+      const flange = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.66, 32), matAcrylic);
+      flange.rotation.y = Math.PI / 2;
+      flange.position.x = side * 0.52;
+      acrylicMeshes.push(flange);
+      cylChamber.add(flange);
+
+      // Flange bolts
+      for (let b = 0; b < 8; b++) {
+        const ang = (b / 8) * Math.PI * 2;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 8), matAluminum);
+        bolt.rotation.z = Math.PI / 2;
+        bolt.position.set(side * 0.52, Math.sin(ang) * 0.59, Math.cos(ang) * 0.59);
+        cylChamber.add(bolt);
+      }
+
+      // 3 Internal white pass-through bushings + brass terminal lugs aligned EXACTLY with busbarDefs
+      busbarDefs.forEach(def => {
+        const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.36, 16), matInsulatorWhite);
+        bush.rotation.z = Math.PI / 2;
+        bush.position.set(-side * 0.34, def.dy, def.dz);
+        cylChamber.add(bush);
+
+        const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.24, 14), matBrass);
+        lug.rotation.z = Math.PI / 2;
+        lug.position.set(side * 0.02, def.dy, def.dz);
+        cylChamber.add(lug);
+
+        // Hex clamping nut at outer tip of brass lug
+        const tipNut = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.05, 6), matBrass);
+        tipNut.rotation.z = Math.PI / 2;
+        tipNut.position.set(side * 0.11, def.dy, def.dz);
+        cylChamber.add(tipNut);
+      });
+
+      // Downward small transparent cable entry cylinder underneath
+      const subCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.24, 24, 1, true), matAcrylic);
+      subCyl.position.set(0, -0.62, 0);
+      acrylicMeshes.push(subCyl);
+      cylChamber.add(subCyl);
+
+      registerPickable(cylChamber, 'busbar_chamber', '透明圆筒高压母排/电缆腔体');
+      registerExplode(cylChamber, new THREE.Vector3(side * 2.35, 0.25, -0.75));
+      rearBusbarGroup.add(cylChamber);
+    });
+
+    registerPickable(rearBusbarGroup, 'busbar_chamber', '后部三相高压母排与分支铜排连接');
+    registerExplode(rearBusbarGroup, new THREE.Vector3(0, 0.7, -1.95));
+    rootModel.add(rearBusbarGroup);
+
+    // --- H2. 3D DIRECTIONAL CURRENT FLOW VISUALIZATION (Input -> Upper Socket/CT -> Slanted Tube -> Vacuum Interrupter -> Lower Copper Out) ---
+    const currentFlowGroup = new THREE.Group();
+    const flowArrows = [];
+    // Clean, refined X-Ray directional current-flow arrows & slim trace path
+    const matArrowGlow = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.92,
+      depthTest: false,
+      depthWrite: false
+    });
+    const matFlowTrace = new THREE.MeshBasicMaterial({
+      color: 0xf97316,
+      transparent: true,
+      opacity: 0.30,
+      depthTest: false,
+      depthWrite: false
+    });
+    const arrowConeGeo = new THREE.ConeGeometry(0.026, 0.088, 10);
+    arrowConeGeo.rotateX(Math.PI / 2);
+
+    busbarDefs.forEach((def, idx) => {
+      const px = def.insX;
+      const by = CYL_Y + def.dy;
+      const bz = CYL_Z + def.dz;
+      // Complete unbroken 3D path from left/right upper input terminal -> rear busbar -> upper socket -> CT -> slanted tube -> down through vacuum interrupter -> lower copper arm -> lower output socket!
+      const pts = [
+        new THREE.Vector3(-1.46, by, bz),                  // ① 上方左进线柱
+        new THREE.Vector3(px, by, bz),                     // 母排T型分支夹箍
+        new THREE.Vector3(px, BASE_Y + 1.62, -1.32),       // 上排瓷绝缘子后端接线柱
+        new THREE.Vector3(px, BASE_Y + 1.62, -0.75),       // ② 穿过上排白色绝缘套筒
+        new THREE.Vector3(px, BASE_Y + 1.62, -0.44),       // 穿过棕色电流互感器与上触头
+        new THREE.Vector3(px, BASE_Y + 1.94,  0.22),       // 沿斜置上铜管进入小车前上端
+        new THREE.Vector3(px, BASE_Y + 1.80, -0.16),       // 进入真空灭弧室上端
+        new THREE.Vector3(px, BASE_Y + 1.42, -0.16),       // ③ 经真空灭弧室中部垂直导通
+        new THREE.Vector3(px, BASE_Y + 1.02, -0.16),       // 真空灭弧室下端出线
+        new THREE.Vector3(px, BASE_Y + 1.02, -0.58),       // ④ 经小车下铜排与铜导杆向后流出
+        new THREE.Vector3(px, BASE_Y + 1.02, -0.94),       // 穿过下排白色绝缘套筒
+        new THREE.Vector3(px, BASE_Y + 1.02, -1.42)        // 背面下排输出接线柱流出
+      ];
+      const pathCurve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.12);
+      const traceMesh = new THREE.Mesh(new THREE.TubeGeometry(pathCurve, 72, 0.009, 6, false), matFlowTrace);
+      traceMesh.renderOrder = 22;
+      currentFlowGroup.add(traceMesh);
+
+      const arrowCount = 8;
+      for (let a = 0; a < arrowCount; a++) {
+        const coreCone = new THREE.Mesh(arrowConeGeo, matArrowGlow);
+        coreCone.renderOrder = 26;
+        currentFlowGroup.add(coreCone);
+        flowArrows.push({
+          mesh: coreCone,
+          curve: pathCurve,
+          offset: (a / arrowCount + idx * 0.05) % 1.0
+        });
+      }
+    });
+
+    // Helper for crisp 3D floating flow-stage callout sprites
+    function createFlowSprite(text, bgHex = 'rgba(185, 28, 28, 0.88)') {
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 68;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(4, 6, 312, 56, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, 160, 43);
+      const tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(0.95, 0.21, 1);
+      sp.renderOrder = 30;
+      return sp;
+    }
+
+    const flowLabels = [
+      { text: '① 上方三相输入接线柱', pos: [-1.25, BASE_Y + 2.02, -1.24] },
+      { text: '② 经套筒/互感器→斜管入车', pos: [0.0, BASE_Y + 2.16, -0.45] },
+      { text: '③ 经真空灭弧室中部导通', pos: [0.0, BASE_Y + 1.48,  0.18] },
+      { text: '④ 经下排铜线/套筒流出', pos: [0.0, BASE_Y + 0.72, -1.22] }
+    ];
+    flowLabels.forEach(item => {
+      const sp = createFlowSprite(item.text);
+      sp.position.set(item.pos[0], item.pos[1], item.pos[2]);
+      currentFlowGroup.add(sp);
+    });
+
+    currentFlowGroup.visible = false;
+    rootModel.add(currentFlowGroup);
+
+    // --- I. TRANSPARENT ACRYLIC ENCLOSURE PANELS (Front, Top, Rear, Sides) ---
+    const acrylicShellGroup = new THREE.Group();
+    function addAcrylicPanel(w, h, d, x, y, z, explodeDir) {
+      const g = new THREE.Group();
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matAcrylic);
+      panel.renderOrder = 10;
+      acrylicMeshes.push(panel);
+      g.add(panel);
+      g.position.set(x, y, z);
+      registerPickable(g, 'shell', '透明亚克力隔爆演示外壳');
+      if (explodeDir) registerExplode(g, explodeDir);
+      acrylicShellGroup.add(g);
+      return g;
+    }
+
+    // Front transparent door (pivots slightly when unlocked)
+    const frontDoorPanel = addAcrylicPanel(CAB_W - 0.08, CAB_H - 0.08, 0.035, 0, CAB_CY, CAB_D / 2 + 0.02, new THREE.Vector3(0, 0, 3.0));
+    // Top transparent cover
+    addAcrylicPanel(CAB_W - 0.08, 0.035, CAB_D - 0.08, 0, BASE_Y + CAB_H + 0.02, 0, new THREE.Vector3(0, 2.85, 0));
+    // Rear transparent panel
+    addAcrylicPanel(CAB_W - 0.08, CAB_H - 0.08, 0.035, 0, CAB_CY, -CAB_D / 2 - 0.02, new THREE.Vector3(0, 0, -2.85));
+    // Left (-X) full transparent panel (1000014359)
+    addAcrylicPanel(0.035, CAB_H - 0.08, CAB_D - 0.08, -CAB_W / 2 - 0.02, CAB_CY, 0, new THREE.Vector3(-2.55, 0, 0));
+    // Right (+X) rear-half transparent panel (front half is opaque white steel interlock panel in image_fa11f2)
+    addAcrylicPanel(0.035, CAB_H - 0.08, 2.04, CAB_W / 2 + 0.02, CAB_CY, -0.56, new THREE.Vector3(2.55, 0, 0));
+
+    rootModel.add(acrylicShellGroup);
+
+    // =========================================================================
+    // 7. VISUAL STATE UPDATER & ANIMATION TARGETS
+    // =========================================================================
+    const animTargets = {
+      truckZ: 0.25,
+      truckLeverRotX: 0.42,
+      opHandleRotX: -0.45,
+      vBoltY: 0.06,
+      hPlungerZ: CAB_D / 2 - 0.76 + 0.36,
+      lowerShaftRotX: 0,
+      doorOffsetZ: CAB_D / 2 + 0.02,
+      leverRotY: 0
+    };
+
+    const activeButtonPresses = {};
+    function animateButtonPress(key) {
+      activeButtonPresses[key] = 1.0;
+    }
+
+    function updateDeviceVisualState() {
+      // Truck position: 0.25 = 试验位 (front), -0.06 = 工作位 (engaged with rear CTs)
+      animTargets.truckZ = state.truckInserted ? -0.06 : 0.25;
+      animTargets.truckLeverRotX = state.truckInserted ? -0.48 : 0.42;
+      // Left upper operating shaft & vertical interlock bolt (drops down to lock lower shaft when breakerClosed)
+      animTargets.opHandleRotX = state.breakerClosed ? 0.65 : -0.35;
+      animTargets.vBoltY = state.breakerClosed ? -0.08 : 0.06;
+      // Horizontal front-door locking plunger & lower shaft rotation (slides forward into door latch when locked)
+      animTargets.hPlungerZ = state.doorLocked ? (CAB_D / 2 - 0.4) : (CAB_D / 2 - 0.54);
+      animTargets.lowerShaftRotX = state.doorLocked ? 0.0 : -0.55;
+      // Front door slight open offset when unlocked
+      animTargets.doorOffsetZ = state.doorLocked ? (CAB_D / 2 + 0.02) : (CAB_D / 2 + 0.22);
+      animTargets.leverRotY = state.doorLocked ? 0 : 0.45;
+
+      // Lights & emissives
+      greenCtrlLight.intensity = (state.controlPower && state.ledDemo) ? 1.8 : 0;
+      matGreenLED.emissiveIntensity = (state.controlPower && state.ledDemo) ? 1.8 : 0.08;
+
+      const hvLive = state.breakerClosed && state.truckInserted;
+      redHVLight.intensity = 0;
+      matBusbarHV.emissiveIntensity = 0.0;
+      matHVRedBead.emissiveIntensity = 0.0;
+      hvRedBeads.forEach(b => { b.mesh.visible = false; });
+      currentFlowGroup.visible = (hvLive && state.explode < 0.05);
+      matZnckRunLED.emissiveIntensity = (state.controlPower && hvLive) ? 2.4 : 0;
+      if (!state.faultTripped || !state.controlPower) {
+        matZnckFaultLED.emissiveIntensity = 0;
+      }
+
+      interiorWhiteLight.intensity = state.lightingOn ? 1.85 : 0.0;
+      interiorHVLight.intensity = state.lightingOn ? 2.15 : 0.0;
+      matCabinetLightBar.emissiveIntensity = state.lightingOn ? 2.8 : 0.0;
+
+      // Shell opacity mode
+      if (state.shellMode === 'clear') {
+        matAcrylic.opacity = 0.16;
+        acrylicShellGroup.visible = true;
+        acrylicMeshes.forEach(m => { m.visible = true; });
+      } else if (state.shellMode === 'ghost') {
+        matAcrylic.opacity = 0.07;
+        acrylicShellGroup.visible = true;
+        acrylicMeshes.forEach(m => { m.visible = true; });
+      } else {
+        acrylicShellGroup.visible = false;
+        acrylicMeshes.forEach(m => { m.visible = false; });
+      }
+    }
+
+    // =========================================================================
+    // 8. CUSTOM SMOOTH ORBIT / PAN / ZOOM CAMERA CONTROLLER
+    // =========================================================================
+    const camState = {
+      target: new THREE.Vector3(0, 1.75, 0),
+      desiredTarget: new THREE.Vector3(0, 1.75, 0),
+      spherical: new THREE.Spherical(6.4, Math.PI * 0.38, Math.PI * 0.22),
+      desiredSpherical: new THREE.Spherical(6.4, Math.PI * 0.38, Math.PI * 0.22),
+      isDragging: false,
+      isPanning: false,
+      prevX: 0,
+      prevY: 0,
+      pointerDownX: 0,
+      pointerDownY: 0
+    };
+
+    const CAM_PRESETS = {
+      overview: { r: 6.4, phi: Math.PI * 0.38, theta: Math.PI * 0.22, target: [0, 1.75, 0] },
+      front: { r: 4.5, phi: Math.PI * 0.48, theta: 0.0, target: [0, 1.85, 0.5] },
+      top: { r: 5.4, phi: 0.16, theta: 0.02, target: [0, 1.8, -0.1] },
+      rear: { r: 5.5, phi: Math.PI * 0.46, theta: Math.PI, target: [0, 1.85, -0.3] },
+      left: { r: 5.6, phi: Math.PI * 0.46, theta: -Math.PI * 0.5, target: [0, 1.8, 0] },
+      right: { r: 5.6, phi: Math.PI * 0.46, theta: Math.PI * 0.5, target: [0, 1.8, 0] }
+    };
+
+    function applyCameraPreset(name) {
+      const p = CAM_PRESETS[name];
+      if (!p) return;
+      camState.desiredSpherical.set(p.r, p.phi, p.theta);
+      camState.desiredTarget.set(p.target[0], p.target[1], p.target[2]);
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === name;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium bg-blue-600 text-white whitespace-nowrap'
+          : 'cam-btn px-2.5 py-1 rounded-sm text-[11px] font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap';
+      });
+    }
+
+    const domEl = renderer.domElement;
+    domEl.addEventListener('contextmenu', e => e.preventDefault());
+
+    domEl.addEventListener('pointerdown', e => {
+      camState.isDragging = true;
+      camState.isPanning = (e.button === 2 || e.shiftKey);
+      camState.prevX = e.clientX;
+      camState.prevY = e.clientY;
+      camState.pointerDownX = e.clientX;
+      camState.pointerDownY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (camState.isDragging) {
+        const dx = e.clientX - camState.prevX;
+        const dy = e.clientY - camState.prevY;
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+
+        if (camState.isPanning) {
+          const panSpeed = camState.desiredSpherical.radius * 0.0014;
+          const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+          const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+          camState.desiredTarget.addScaledVector(right, -dx * panSpeed);
+          camState.desiredTarget.addScaledVector(up, dy * panSpeed);
+        } else {
+          camState.desiredSpherical.theta -= dx * 0.007;
+          camState.desiredSpherical.phi = Math.max(0.1, Math.min(Math.PI * 0.49, camState.desiredSpherical.phi - dy * 0.007));
+        }
+      } else {
+        handleHoverRaycast(e);
+      }
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (camState.isDragging) {
+        const dist = Math.hypot(e.clientX - camState.pointerDownX, e.clientY - camState.pointerDownY);
+        if (dist < 5 && e.target === domEl) {
+          handleClickRaycast(e);
+        }
+      }
+      camState.isDragging = false;
+      camState.isPanning = false;
+    });
+
+    domEl.addEventListener('wheel', e => {
+      e.preventDefault();
+      camState.desiredSpherical.radius = Math.max(2.4, Math.min(19.0, camState.desiredSpherical.radius + e.deltaY * 0.005));
+    }, { passive: false });
+
+    // =========================================================================
+    // 9. RAYCASTING (Hover Tooltip & Click-to-Interact)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+    const tooltip = document.getElementById('hover-tooltip');
+
+    function getHit(e) {
+      const rect = domEl.getBoundingClientRect();
+      mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouseNDC, camera);
+      const hits = raycaster.intersectObjects(pickableObjects, false);
+      // Prefer non-shell objects when shell is transparent so users can click internal parts easily
+      const nonShell = hits.find(h => h.object.visible && h.object.userData.compKey !== 'shell');
+      if (nonShell) return nonShell;
+      return hits.find(h => h.object.visible) || null;
+    }
+
+    function handleHoverRaycast(e) {
+      if (e.target !== domEl) {
+        tooltip.classList.add('hidden');
+        return;
+      }
+      const hit = getHit(e);
+      if (hit && hit.object.userData.label) {
+        tooltip.textContent = hit.object.userData.label;
+        tooltip.style.left = `${e.clientX + 14}px`;
+        tooltip.style.top = `${e.clientY - 12}px`;
+        tooltip.classList.remove('hidden');
+        domEl.style.cursor = 'pointer';
+      } else {
+        tooltip.classList.add('hidden');
+        domEl.style.cursor = 'grab';
+      }
+    }
+
+    function handleClickRaycast(e) {
+      const hit = getHit(e);
+      if (!hit) return;
+      const ud = hit.object.userData;
+      if (ud.panelBtn) {
+        handlePanelButton(ud.panelBtn);
+        showComponentInfo('buttons');
+        return;
+      }
+      if (ud.compKey === 'interlock_panel') {
+        showComponentInfo('interlock_panel');
+        toggleDoorLock();
+        return;
+      }
+      if (ud.compKey === 'manual_breaker_shaft') {
+        showComponentInfo('manual_breaker_shaft');
+        handlePanelButton(state.breakerClosed ? 'open' : 'close');
+        return;
+      }
+      if (ud.compKey === 'truck_lever') {
+        showComponentInfo('truck_lever');
+        moveTruck(!state.truckInserted);
+        return;
+      }
+      if (ud.compKey) {
+        playSound('click');
+        showComponentInfo(ud.compKey);
+        if (state.mode === 'explore') setActiveTab('specs');
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS
+    // =========================================================================
+    document.querySelectorAll('.console-tab').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+    document.getElementById('mode-explore').addEventListener('click', () => setMode('explore'));
+    document.getElementById('mode-poweron').addEventListener('click', () => setMode('poweron'));
+    document.getElementById('mode-poweroff').addEventListener('click', () => setMode('poweroff'));
+    document.getElementById('btn-reset-training').addEventListener('click', () => setMode(state.mode));
+
+    document.getElementById('act-ctrl-power').addEventListener('click', toggleControlPower);
+    document.getElementById('act-door-lock').addEventListener('click', toggleDoorLock);
+    document.getElementById('act-truck-in').addEventListener('click', () => moveTruck(true));
+    document.getElementById('act-truck-out').addEventListener('click', () => moveTruck(false));
+
+    document.querySelectorAll('.panel-btn').forEach(btn => {
+      btn.addEventListener('click', () => handlePanelButton(btn.dataset.panelBtn));
+    });
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+    });
+
+    // Shell transparency buttons
+    function setShellMode(mode) {
+      state.shellMode = mode;
+      document.querySelectorAll('.shell-btn').forEach(b => {
+        b.className = 'shell-btn px-2.5 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800';
+      });
+      document.getElementById(`shell-${mode}`).className = 'shell-btn px-2.5 py-1 bg-blue-600 text-white font-medium';
+      updateDeviceVisualState();
+    }
+    document.getElementById('shell-clear').addEventListener('click', () => setShellMode('clear'));
+    document.getElementById('shell-ghost').addEventListener('click', () => setShellMode('ghost'));
+    document.getElementById('shell-hide').addEventListener('click', () => setShellMode('hide'));
+
+    // Explode view slider
+    const explodeSlider = document.getElementById('explode-slider');
+    const explodeVal = document.getElementById('explode-val');
+    explodeSlider.addEventListener('input', e => {
+      state.explode = Number(e.target.value) / 100;
+      explodeVal.textContent = `${e.target.value}%`;
+      updateDeviceVisualState();
+    });
+
+
+
+    // Sound toggle
+    const soundBtn = document.getElementById('btn-sound');
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // Sidebar collapse toggle (auto-collapsed on mobile so 3D viewport is unobstructed)
+    const sidePanel = document.getElementById('side-panel');
+    const togglePanelBtn = document.getElementById('btn-toggle-panel');
+    const closePanelBtn = document.getElementById('btn-close-panel');
+    const fabPanelBtn = document.getElementById('btn-fab-panel');
+    let panelOpen = window.innerWidth >= 768;
+
+    function setPanelOpen(open) {
+      panelOpen = open;
+      if (panelOpen) {
+        sidePanel.style.transform = 'translateX(0)';
+        sidePanel.style.opacity = '1';
+        sidePanel.style.pointerEvents = 'auto';
+        fabPanelBtn.classList.add('hidden');
+        togglePanelBtn.innerHTML = '<i data-lucide="panel-right-close" class="w-3.5 h-3.5"></i><span id="toggle-panel-text">折叠</span>';
+      } else {
+        sidePanel.style.transform = 'translateX(calc(100% + 24px))';
+        sidePanel.style.opacity = '0';
+        sidePanel.style.pointerEvents = 'none';
+        fabPanelBtn.classList.remove('hidden');
+        togglePanelBtn.innerHTML = '<i data-lucide="panel-right-open" class="w-3.5 h-3.5"></i><span id="toggle-panel-text">面板</span>';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    togglePanelBtn.addEventListener('click', () => setPanelOpen(!panelOpen));
+    closePanelBtn.addEventListener('click', () => setPanelOpen(false));
+    fabPanelBtn.addEventListener('click', () => setPanelOpen(true));
+    setPanelOpen(panelOpen);
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. RENDER LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // Smooth camera damping
+      camState.target.lerp(camState.desiredTarget, 0.12);
+      camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * 0.12;
+      camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * 0.12;
+      camState.spherical.theta += (camState.desiredSpherical.theta - camState.spherical.theta) * 0.12;
+      camera.position.setFromSpherical(camState.spherical).add(camState.target);
+      camera.lookAt(camState.target);
+
+      // Smooth mechanical animations
+      truckGroup.position.z += (animTargets.truckZ - truckGroup.position.z) * 0.12;
+      truckLeverPivot.rotation.x += (animTargets.truckLeverRotX - truckLeverPivot.rotation.x) * 0.14;
+      truckPushRod.position.z = truckGroup.position.z + 0.18;
+      opHandlePivot.rotation.x += (animTargets.opHandleRotX - opHandlePivot.rotation.x) * 0.15;
+      vInterlockBolt.position.y += (animTargets.vBoltY - vInterlockBolt.position.y) * 0.15;
+      hLockPlungerGroup.position.z += (animTargets.hPlungerZ - hLockPlungerGroup.position.z) * 0.15;
+      lowerShaftPivot.rotation.x += (animTargets.lowerShaftRotX - lowerShaftPivot.rotation.x) * 0.15;
+      doorLeversGroup.children.forEach((lev, idx) => {
+        const dir = idx === 0 ? -1 : 1;
+        lev.rotation.y += (dir * animTargets.leverRotY - lev.rotation.y) * 0.15;
+      });
+
+      // Explode view interpolation
+      explodeEntries.forEach(entry => {
+        const tx = entry.basePos.x + entry.dir.x * state.explode;
+        const ty = entry.basePos.y + entry.dir.y * state.explode;
+        let tz = entry.basePos.z + entry.dir.z * state.explode;
+        if (entry.group === frontDoorPanel) {
+          tz = animTargets.doorOffsetZ + entry.dir.z * state.explode;
+        }
+        entry.group.position.x += (tx - entry.group.position.x) * 0.14;
+        entry.group.position.y += (ty - entry.group.position.y) * 0.14;
+        entry.group.position.z += (tz - entry.group.position.z) * 0.14;
+      });
+
+      // 3D button press spring-back animation
+      Object.keys(activeButtonPresses).forEach(k => {
+        if (activeButtonPresses[k] > 0) {
+          activeButtonPresses[k] = Math.max(0, activeButtonPresses[k] - dt * 5);
+          const m = buttonMeshes[k];
+          if (m) m.position.z = m.userData.baseZ - activeButtonPresses[k] * 0.025;
+        }
+      });
+
+      // Calm, steady 3D directional current-flow arrow glide (no distracting LED strip flicker)
+      const tElapsed = clock.elapsedTime;
+      if (state.breakerClosed && state.truckInserted && state.ledDemo) {
+        const speed = 0.11;
+        flowArrows.forEach(fa => {
+          const u = (fa.offset + tElapsed * speed) % 1.0;
+          const pos = fa.curve.getPointAt(u);
+          const tan = fa.curve.getTangentAt(u);
+          fa.mesh.position.copy(pos);
+          fa.mesh.lookAt(pos.x + tan.x, pos.y + tan.y, pos.z + tan.z);
+        });
+      }
+      // Flash ZNCK Fault Indicator LED when faultTripped
+      if (state.controlPower && state.faultTripped) {
+        matZnckFaultLED.emissiveIntensity = (Math.sin(tElapsed * 10) > 0) ? 3.2 : 0.2;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // HDR Environment preset switcher
+    function setEnvPreset(preset) {
+      buildHDREnvironment(preset);
+      document.querySelectorAll('.env-btn').forEach(b => {
+        b.className = 'env-btn px-2.5 py-1 bg-slate-900 text-slate-300 hover:bg-slate-800';
+      });
+      const active = document.getElementById(`env-${preset}`);
+      if (active) active.className = 'env-btn px-2.5 py-1 bg-blue-600 text-white font-medium';
+    }
+    document.getElementById('env-factory').addEventListener('click', () => setEnvPreset('factory'));
+    document.getElementById('env-studio').addEventListener('click', () => setEnvPreset('studio'));
+    document.getElementById('env-dark').addEventListener('click', () => setEnvPreset('dark'));
+
+    // Initialize HDR IBL environment, icons, state, and start render loop
+    buildHDREnvironment('factory');
+    if (window.lucide) lucide.createIcons();
+    updateUI();
+    animate();
+  </script>
+</body>
+</html>

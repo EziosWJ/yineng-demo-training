@@ -127,6 +127,7 @@
   }
 
   function initWatermark() {
+    if (!CONFIG.watermark) return;
     ensureWatermark();
     try {
       var observer = new MutationObserver(function () {

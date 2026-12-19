@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestIndexHTMLStaysUntouchedInEmbeddedAssets(t *testing.T) {
@@ -79,6 +80,7 @@ func TestDesktopShellMiddleware(t *testing.T) {
 		`id="wds-btn-exit-app"`,
 		`id="wds-shell-runtime"`,
 		`attachShadow({ mode: 'closed' })`,
+		`"watermark":true`,
 		`"title":"未授权版本"`,
 		`"subtitle":"请付费开通使用"`,
 		`"opacity":0.3`,
@@ -104,6 +106,7 @@ func TestDesktopShellMiddleware(t *testing.T) {
 		"__WDS_CONFIG__",
 		"客户验收专用 · 严禁复制传播",
 		`"customer"`,
+		`"watermark":false`,
 	} {
 		if strings.Contains(body, unwanted) {
 			t.Errorf("injected HTML still contains external/placeholder reference %q", unwanted)
@@ -130,5 +133,54 @@ func TestDesktopShellMiddleware(t *testing.T) {
 	cssBody, _ := io.ReadAll(cssResp.Body)
 	if string(cssBody) != "/* vendor asset */" {
 		t.Errorf("non-index asset should pass through untouched, got %q", string(cssBody))
+	}
+}
+
+func TestNormalVariantShell(t *testing.T) {
+	previous := buildVariant
+	buildVariant = variantNormal
+	t.Cleanup(func() { buildVariant = previous })
+
+	if watermarkEnabled() {
+		t.Fatal("normal variant should disable watermark")
+	}
+	if d := autoQuitDuration(); d != 0 {
+		t.Fatalf("normal variant autoQuitDuration = %v, want 0", d)
+	}
+	if got := loadingMetaText(); got != "本地离线运行 · 正常版" {
+		t.Fatalf("normal variant loadingMetaText = %q", got)
+	}
+
+	shell, err := newDesktopShell()
+	if err != nil {
+		t.Fatalf("newDesktopShell: %v", err)
+	}
+	if !strings.Contains(shell.runtimeTag, `"watermark":false`) {
+		t.Error("normal variant runtime config should contain watermark:false")
+	}
+	if strings.Contains(shell.runtimeTag, `"watermark":true`) {
+		t.Error("normal variant runtime config should not contain watermark:true")
+	}
+	if strings.Contains(shell.bodyMarkup, "未授权版本") || strings.Contains(shell.bodyMarkup, "打开 10 秒后自动关闭") {
+		t.Error("normal variant loading overlay should not mention unauthorized/auto-close")
+	}
+	if !strings.Contains(shell.bodyMarkup, "本地离线运行 · 正常版") {
+		t.Error("normal variant loading overlay should show 本地离线运行 · 正常版")
+	}
+}
+
+func TestUnauthorizedVariantTiming(t *testing.T) {
+	previous := buildVariant
+	buildVariant = variantUnauth
+	t.Cleanup(func() { buildVariant = previous })
+
+	if !watermarkEnabled() {
+		t.Fatal("unauth variant should enable watermark")
+	}
+	if d := autoQuitDuration(); d != 10*time.Second {
+		t.Fatalf("unauth variant autoQuitDuration = %v, want 10s", d)
+	}
+	if got := loadingMetaText(); got != "本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭" {
+		t.Fatalf("unauth variant loadingMetaText = %q", got)
 	}
 }

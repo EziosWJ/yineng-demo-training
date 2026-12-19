@@ -8,9 +8,6 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-// autoQuitAfter 为未授权版本的自动关闭时限；设为 0 可关闭该行为。
-const autoQuitAfter = 10 * time.Second
-
 // App 暴露给前端的桌面能力：原生全屏切换与应用退出。
 type App struct {
 	ctx             context.Context
@@ -32,7 +29,8 @@ func (a *App) startup(ctx context.Context) {
 // startAutoQuit 在窗口就绪（OnDomReady）后开始计时，
 // 避免较重页面在 WebView 初始化阶段耗尽自动关闭时限。
 func (a *App) startAutoQuit() {
-	if autoQuitAfter <= 0 {
+	timeout := autoQuitDuration()
+	if timeout <= 0 {
 		return
 	}
 	a.mu.Lock()
@@ -44,7 +42,7 @@ func (a *App) startAutoQuit() {
 	ctx := a.ctx
 	a.mu.Unlock()
 
-	time.AfterFunc(autoQuitAfter, func() {
+	time.AfterFunc(timeout, func() {
 		runtime.Quit(ctx)
 	})
 }

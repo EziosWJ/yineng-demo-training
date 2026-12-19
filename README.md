@@ -2,11 +2,19 @@
 
 基于 **Wails v2** 的单文件桌面端封装。源 HTML 保持原样不改，桌面外壳（离线资源改写、启动加载界面、全屏/退出入口、知识产权水印）全部在 Go 层的 `AssetServer.Middleware` 中运行时注入。所有静态资源通过 `go:embed` 打进可执行文件，**不需要 Node.js / npm / Vite，不需要安装，也没有 `package.json`**。
 
-## 最终产物
+## 最终产物（双版本）
 
 ```
-build/bin/霍州煤电集团亿能电气_矿用高压真空配电装置三维仿真实训系统.exe
+build/bin/霍州煤电集团亿能电气_矿用高压真空配电装置三维仿真实训系统_未授权限时版.exe
+build/bin/霍州煤电集团亿能电气_矿用高压真空配电装置三维仿真实训系统_正常版.exe
 ```
+
+| 版本 | 水印 | 自动关闭 | 加载页底部提示 |
+| --- | --- | --- | --- |
+| 未授权限时版（默认） | 有（两行高密度水印） | 窗口就绪后 10 秒 | 本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭 |
+| 正常版 | 无 | 不自动关闭 | 本地离线运行 · 正常版 |
+
+两个版本共用同一套源 HTML、离线资源、加载层、全屏/退出入口与图标，仅通过构建参数切换。两个版本都不修改源 HTML。
 
 - 目标平台：Windows x64（GUI 子系统，无控制台窗口）
 - 运行要求：Windows 10 / 11（系统自带 Microsoft Edge WebView2 Runtime）
@@ -18,8 +26,10 @@ build/bin/霍州煤电集团亿能电气_矿用高压真空配电装置三维仿
 desktop-app/
 ├── main.go                       # Wails 入口、窗口配置、go:embed 静态资源、挂载中间件
 ├── app.go                        # 绑定给前端的原生能力：全屏切换、退出应用
+├── variant.go                    # 构建时版本开关：未授权限时版（默认）/ 正常版
 ├── shell.go                      # Wails 中间件：离线改写 + 运行时注入加载层/水印/按钮
-├── shell_test.go                 # 中间件单元测试（go test ./...）
+├── shell_test.go                 # 中间件与双版本单元测试（go test ./...）
+├── build-dual.sh                 # 一键打包两个 Windows 版本
 ├── desktop/
 │   ├── shell.css                 # 注入样式：加载层、退出弹窗、水印宿主、按钮状态
 │   ├── shell.js                  # 注入脚本：加载进度、closed Shadow DOM 水印、全屏/退出
@@ -85,24 +95,45 @@ watermarkTileWidth  = 420
 watermarkTileHeight = 260
 ```
 
-加载界面副标题仍使用 `appCompany = "霍州煤电集团亿能电气股份有限公司"`，底部提示为“本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭”；源 HTML 顶部标题栏中的公司名由源 HTML 自带，不受水印配置影响。
+加载界面副标题仍使用 `appCompany = "霍州煤电集团亿能电气股份有限公司"`；未授权版底部提示为“本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭”，正常版为“本地离线运行 · 正常版”；源 HTML 顶部标题栏中的公司名由源 HTML 自带，不受水印配置影响。
 
-未授权版本从窗口就绪（`OnDomReady`）开始计时，打开 10 秒后由 Go 层自动调用 `runtime.Quit` 关闭应用，时限定义在 `app.go` 的 `autoQuitAfter` 常量（设为 `0` 可关闭该行为）。
+未授权版从窗口就绪（`OnDomReady`）开始计时，打开 10 秒后由 Go 层自动调用 `runtime.Quit` 关闭应用。版本差异统一在 `variant.go` 控制：
+
+- `buildVariant` 默认 `"unauth"`（未授权限时版，避免误打无保护包）
+- 通过 `-ldflags "-X main.buildVariant=normal"` 编译正常版：`watermarkEnabled()` 返回 `false`，运行时配置 `"watermark": false`，`shell.js` 不创建水印；`autoQuitDuration()` 返回 `0`，不启动自动关闭定时器。
 
 ## 重新打包
 
-### 在 WSL / Linux 交叉编译 Windows x64
+### 一键打包双版本（WSL / Linux 交叉编译 Windows x64）
 
 ```bash
 cd /home/wangjian/projects/yineng/desktop-app
-wails build -clean -platform windows/amd64 -ldflags "-s -w" -skipbindings && rm -rf build/generated
+./build-dual.sh
 ```
+
+脚本会依次执行两次纯 Go 构建，并把产物重命名为 `_未授权限时版.exe` 和 `_正常版.exe`，同时打印文件大小与 SHA-256。
+
+### 单独打包某一版本（WSL / Linux）
+
+```bash
+# 未授权限时版（水印 + 10 秒自动关闭）
+wails build -clean -platform windows/amd64 -ldflags "-s -w" -skipbindings && rm -rf build/generated
+
+# 正常版（无水印、不自动关闭）
+wails build -clean -platform windows/amd64 -ldflags "-s -w -X main.buildVariant=normal" -skipbindings && rm -rf build/generated
+```
+
+单独构建时产物名为 `build/bin/霍州煤电集团亿能电气_矿用高压真空配电装置三维仿真实训系统.exe`。
 
 ### 在 Windows 本机（已安装 Go + Wails CLI 时）
 
 ```powershell
 cd desktop-app
+# 未授权限时版
 wails build -clean -ldflags "-s -w" -skipbindings
+Remove-Item -Recurse -Force build\generated -ErrorAction SilentlyContinue
+# 正常版
+wails build -clean -ldflags "-s -w -X main.buildVariant=normal" -skipbindings
 Remove-Item -Recurse -Force build\generated -ErrorAction SilentlyContinue
 ```
 
@@ -118,6 +149,6 @@ Remove-Item -Recurse -Force build\generated -ErrorAction SilentlyContinue
    ```
 
 2. 若新 HTML 引入或升级了外部 CDN 依赖，把对应文件放进 `frontend/dist/vendor/` 并在 `shell.go` 中登记替换规则；若依赖未变，直接进入下一步。
-3. 运行 `go test ./...` 后重新执行上面的 `wails build` 命令；新 exe 覆盖在 `build/bin/` 下。
+3. 运行 `go test ./...` 后执行 `./build-dual.sh`（或上面的单版本 `wails build` 命令）；新 exe 生成在 `build/bin/` 下。
 
 中间件依赖源 HTML 中以下锚点（当前版本均存在，`shell_test.go` 会校验注入结果）：`</head>`、`<body ...>`、`id="btn-toggle-panel"`、`</body>`。若后续 HTML 大改导致锚点缺失，`shell_test.go` 会失败提醒，需要同步调整 `shell.go`。

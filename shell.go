@@ -96,7 +96,7 @@ func newDesktopShell() (*desktopShell, error) {
       <div class="wds-loading__bar"><div id="wds-app-loading-fill" class="wds-loading__fill"></div></div>
       <div class="wds-loading__status"><span class="wds-loading__spinner" aria-hidden="true"></span><span id="wds-app-loading-text">正在加载离线资源…</span></div>
     </div>
-    <div class="wds-loading__meta">本地离线运行 · 未授权版本 · 启动 10 秒后自动关闭</div>
+    <div class="wds-loading__meta">本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭</div>
   </div>
 
   <!-- Wails desktop shell: exit confirmation modal -->

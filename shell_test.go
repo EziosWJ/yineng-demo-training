@@ -86,7 +86,7 @@ func TestDesktopShellMiddleware(t *testing.T) {
 		`"tileHeight":260`,
 		// 加载界面仍保留公司全称，并提示未授权版本自动关闭
 		`霍州煤电集团亿能电气股份有限公司`,
-		`本地离线运行 · 未授权版本 · 启动 10 秒后自动关闭`,
+		`本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭`,
 		`id="side-panel"`,
 		`buildHDREnvironment('factory')`,
 	}

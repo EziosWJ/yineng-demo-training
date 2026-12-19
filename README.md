@@ -85,9 +85,9 @@ watermarkTileWidth  = 420
 watermarkTileHeight = 260
 ```
 
-加载界面副标题仍使用 `appCompany = "霍州煤电集团亿能电气股份有限公司"`，底部提示为“本地离线运行 · 未授权版本 · 启动 10 秒后自动关闭”；源 HTML 顶部标题栏中的公司名由源 HTML 自带，不受水印配置影响。
+加载界面副标题仍使用 `appCompany = "霍州煤电集团亿能电气股份有限公司"`，底部提示为“本地离线运行 · 未授权版本 · 打开 10 秒后自动关闭”；源 HTML 顶部标题栏中的公司名由源 HTML 自带，不受水印配置影响。
 
-未授权版本启动 10 秒后由 Go 层自动调用 `runtime.Quit` 关闭应用，时限定义在 `app.go` 的 `autoQuitAfter` 常量（设为 `0` 可关闭该行为）。
+未授权版本从窗口就绪（`OnDomReady`）开始计时，打开 10 秒后由 Go 层自动调用 `runtime.Quit` 关闭应用，时限定义在 `app.go` 的 `autoQuitAfter` 常量（设为 `0` 可关闭该行为）。
 
 ## 重新打包
 

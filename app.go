@@ -13,9 +13,10 @@ const autoQuitAfter = 10 * time.Second
 
 // App 暴露给前端的桌面能力：原生全屏切换与应用退出。
 type App struct {
-	ctx        context.Context
-	mu         sync.Mutex
-	fullscreen bool
+	ctx             context.Context
+	mu              sync.Mutex
+	fullscreen      bool
+	autoQuitStarted bool
 }
 
 func NewApp() *App {
@@ -26,12 +27,26 @@ func (a *App) startup(ctx context.Context) {
 	a.mu.Lock()
 	a.ctx = ctx
 	a.mu.Unlock()
+}
 
-	if autoQuitAfter > 0 {
-		time.AfterFunc(autoQuitAfter, func() {
-			runtime.Quit(ctx)
-		})
+// startAutoQuit 在窗口就绪（OnDomReady）后开始计时，
+// 避免较重页面在 WebView 初始化阶段耗尽自动关闭时限。
+func (a *App) startAutoQuit() {
+	if autoQuitAfter <= 0 {
+		return
 	}
+	a.mu.Lock()
+	if a.autoQuitStarted || a.ctx == nil {
+		a.mu.Unlock()
+		return
+	}
+	a.autoQuitStarted = true
+	ctx := a.ctx
+	a.mu.Unlock()
+
+	time.AfterFunc(autoQuitAfter, func() {
+		runtime.Quit(ctx)
+	})
 }
 
 func (a *App) context() context.Context {

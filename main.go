@@ -52,6 +52,8 @@ func main() {
 		OnDomReady: func(ctx context.Context) {
 			// 窗口就绪后显式居中（Windows 端 Wails 也会在创建时居中）
 			runtime.WindowCenter(ctx)
+			// 未授权版本从窗口实际就绪开始计时，10 秒后自动关闭
+			app.startAutoQuit()
 		},
 		Bind: []interface{}{app},
 		// 生产环境关闭浏览器默认右键菜单；同时不启用 devtools，也不挂载多余原生菜单
